@@ -1,0 +1,49 @@
+{
+  "formations": [
+    {
+      "id": "442",
+      "name": "4-4-2",
+      "desc": "Equilibrado. +5% ataque, +5% defensa",
+      "atk": 1.05,
+      "def": 1.05
+    },
+    {
+      "id": "433",
+      "name": "4-3-3",
+      "desc": "Ofensivo. +15% ataque, -5% defensa",
+      "atk": 1.15,
+      "def": 0.95
+    },
+    {
+      "id": "352",
+      "name": "3-5-2",
+      "desc": "Control centro. +10% ataque, +5% defensa",
+      "atk": 1.10,
+      "def": 1.05
+    },
+    {
+      "id": "541",
+      "name": "5-4-1",
+      "desc": "Defensivo. -10% ataque, +20% defensa",
+      "atk": 0.90,
+      "def": 1.20
+    }
+  ],
+  "styles": [
+    {
+      "id": "offensive",
+      "name": "Ofensivo",
+      "desc": "+10% ataque, -10% defensa"
+    },
+    {
+      "id": "balanced",
+      "name": "Equilibrado",
+      "desc": "Sin cambios"
+    },
+    {
+      "id": "defensive",
+      "name": "Defensivo",
+      "desc": "-10% ataque, +10% defensa"
+    }
+  ]
+}

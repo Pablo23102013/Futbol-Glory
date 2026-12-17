@@ -1,0 +1,48 @@
+{
+  "staff": [
+    {
+      "id": "director",
+      "name": "Director deportivo",
+      "cost": 30000,
+      "bonus": "+5 Ojeo, +3 Negociación"
+    },
+    {
+      "id": "scout",
+      "name": "Ojeador",
+      "cost": 15000,
+      "bonus": "+8 Ojeo"
+    },
+    {
+      "id": "doctor",
+      "name": "Médico",
+      "cost": 20000,
+      "bonus": "-30% tiempo de lesión"
+    },
+    {
+      "id": "fitness",
+      "name": "Preparador físico",
+      "cost": 25000,
+      "bonus": "+5 Motivación, +3 Táctica"
+    }
+  ],
+  "sponsors": [
+    "Iberdrola",
+    "Movistar",
+    "Santander",
+    "Banco Sabadell",
+    "Coca-Cola",
+    "Nike",
+    "Adidas",
+    "Puma",
+    "Mahou",
+    "El Corte Inglés",
+    "Repsol",
+    "Endesa",
+    "CaixaBank",
+    "Mapfre",
+    "Estrella Damm",
+    "Seat",
+    "Telepizza",
+    "Lacturale"
+  ]
+}

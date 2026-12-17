@@ -1,0 +1,53 @@
+{
+  "firstNames": [
+    "Javi","Carlos","Pablo","Sergio","Álvaro","Marcos","David","Iván","Rubén","Adrián",
+    "Diego","Hugo","Mario","Jorge","Raúl","Óscar","Andrés","Nacho","Fernando","Luis",
+    "Roberto","Manuel","José","Daniel","Alejandro","Jesús","Antonio","Miguel","Pedro","Rafa",
+    "Gonzalo","Iker","Unai","Aitor","Borja","Cristian","Enrique","Felipe","Gabriel","Héctor",
+    "Ignacio","Joaquín","Kevin","Lorenzo","Martín","Nicolás","Óliver","Pau","Quique","Rodrigo"
+  ],
+  "lastNames": [
+    "García","Martínez","López","Sánchez","Pérez","Gómez","Fernández","Ruiz","Díaz","Moreno",
+    "Álvarez","Romero","Navarro","Torres","Domínguez","Vázquez","Ramos","Gil","Ramírez","Serrano",
+    "Blanco","Suárez","Molina","Morales","Ortega","Delgado","Castro","Ortiz","Rubio","Marín",
+    "Sanz","Iglesias","Medina","Garrido","Cortés","Castillo","Santos","Lozano","Guerrero","Cano",
+    "Prieto","Méndez","Cruz","Calvo","Gallego","Vidal","León","Herrera","Peña","Flores"
+  ],
+  "positions": [
+    "POR","DFC","DFC","DFC","DFC","LI","LD",
+    "MC","MC","MC","MC","MP","MP","EI","ED",
+    "DC","DC","DC","DC","MC","DFC","EI","DC"
+  ],
+  "nicknames": [
+    "El Mago","El Profesor","El Lobo","El Arquitecto","El Motivador",
+    "El Ojeador","El Rey","El Sensei","El Toro","El Fenómeno",
+    "El Doctor","El General","El Pirata","El Poeta","El Cazador",
+    "El Maestro","El Ciclón","El Muro","El Francotirador","El Estratega"
+  ],
+  "regionalNames": {
+    "catalan": {
+      "firstNames": ["Jordi","Marc","Oriol","Pau","Arnau","Gerard","Aleix","Ferran","Bernat","Guillem"],
+      "lastNames": ["Puig","Vila","Serra","Roca","Ferrer","Solé","Bosch","Vidal","Casals","Mas"]
+    },
+    "vasco": {
+      "firstNames": ["Unai","Aitor","Iker","Jon","Mikel","Ander","Asier","Gorka","Iñigo","Oier"],
+      "lastNames": ["Etxeberria","Zubizarreta","Aguirre","Urrutia","Larrañaga","Goikoetxea","Iturbe","Azpilicueta","Mendizábal","Balenziaga"]
+    },
+    "andaluz": {
+      "firstNames": ["Manuel","Jesús","Rafael","Antonio","José","Francisco","Juan","Miguel","Ángel","Diego"],
+      "lastNames": ["Jiménez","Molina","Cordero","Cuevas","Palma","Rincón","Benítez","Montiel","Alcántara","Cano"]
+    },
+    "gallego": {
+      "firstNames": ["Xoán","Brais","Iago","Martiño","Antón","Uxío","Lois","Pablo","Diego","Xurxo"],
+      "lastNames": ["Otero","Varela","Pazos","Mosquera","Barreiro","Couselo","Bouzas","Sanmartín","Fariña","Vázquez"]
+    },
+    "madrileño": {
+      "firstNames": ["Álvaro","Javier","Alberto","Fernando","Ignacio","Luis","Pablo","Sergio","Carlos","Jorge"],
+      "lastNames": ["Herrero","Bermejo","Del Olmo","De la Fuente","Cuesta","Pardo","Fuentes","Sanz","Rivas","Aparicio"]
+    },
+    "castellano": {
+      "firstNames": ["Miguel","Ángel","José","Luis","Manuel","Pedro","Jesús","Juan","David","Alberto"],
+      "lastNames": ["Fernández","González","Rodríguez","García","Martínez","López","Sánchez","Pérez","Gómez","Ruiz"]
+    }
+  }
+}

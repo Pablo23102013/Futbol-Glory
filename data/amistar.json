@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "name": "Amistar Nivel 1 · Benjamín",
+    "clubs": [
+      "CD Infantil Norte","UD Infantil Sur","CF Infantil Este","SD Infantil Oeste",
+      "AD Infantil Centro","Racing Infantil","Atlético Infantil","Deportivo Infantil",
+      "Sporting Infantil","Cultural Infantil"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Amistar Nivel 2 · Alevín",
+    "clubs": [
+      "CD Alevín Norte","UD Alevín Sur","CF Alevín Este","SD Alevín Oeste",
+      "AD Alevín Centro","Racing Alevín","Atlético Alevín","Deportivo Alevín",
+      "Sporting Alevín","Cultural Alevín"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Amistar Nivel 3 · Infantil",
+    "clubs": [
+      "CD Infantil A","UD Infantil B","CF Infantil C","SD Infantil D",
+      "AD Infantil E","Racing Infantil A","Atlético Infantil B","Deportivo Infantil C",
+      "Sporting Infantil D","Cultural Infantil E"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Amistar Nivel 4 · Cadete",
+    "clubs": [
+      "CD Cadete Norte","UD Cadete Sur","CF Cadete Este","SD Cadete Oeste",
+      "AD Cadete Centro","Racing Cadete","Atlético Cadete","Deportivo Cadete",
+      "Sporting Cadete","Cultural Cadete"
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Amistar Nivel 5 · Juvenil",
+    "clubs": [
+      "CD Juvenil Norte","UD Juvenil Sur","CF Juvenil Este","SD Juvenil Oeste",
+      "AD Juvenil Centro","Racing Juvenil","Atlético Juvenil","Deportivo Juvenil",
+      "Sporting Juvenil","Cultural Juvenil"
+    ]
+  }
+]

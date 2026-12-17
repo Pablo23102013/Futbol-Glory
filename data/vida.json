@@ -1,0 +1,66 @@
+{
+  "training": {
+    "icon": "🎓",
+    "name": "Formación personal",
+    "desc": "Invierte en tu propia formación para subir atributos. Solo puedes entrenar cada atributo una vez por temporada.",
+    "options": [
+      { "id": "tactics", "name": "Curso de Táctica", "cost": 25000, "effect": "+2 Táctica", "attr": "tactics", "gain": 2, "desc": "Seminario intensivo con entrenadores de élite." },
+      { "id": "motivation", "name": "Curso de Liderazgo", "cost": 25000, "effect": "+2 Motivación", "attr": "motivation", "gain": 2, "desc": "Coaching avanzado para gestión de vestuarios." },
+      { "id": "scouting", "name": "Máster en Ojeo", "cost": 25000, "effect": "+2 Ojeo/Cantera", "attr": "scouting", "gain": 2, "desc": "Metodología Moneyball aplicada al fútbol base." },
+      { "id": "negotiation", "name": "Curso de Negociación", "cost": 25000, "effect": "+2 Negociación", "attr": "negotiation", "gain": 2, "desc": "Técnicas de negociación con agentes y clubes." },
+      { "id": "finance", "name": "Curso de Gestión", "cost": 25000, "effect": "+2 Finanzas", "attr": "finance", "gain": 2, "desc": "Finanzas deportivas y control presupuestario." }
+    ]
+  },
+  "lifestyle": {
+    "icon": "🏠",
+    "name": "Estilo de vida",
+    "desc": "Tu nivel de vida afecta a tu motivación, salud y cómo te perciben los clubes. Un nivel alto impresiona en las renovaciones.",
+    "options": [
+      { "id": "basic", "name": "Nivel básico", "cost": 0, "level": 1, "desc": "Vives como un entrenador de barrio.", "effect": "Sin bonus" },
+      { "id": "medium", "name": "Nivel medio", "cost": 20000, "level": 2, "desc": "Piso decente y coche funcional.", "effect": "+2 Motivación · +1 Reputación" },
+      { "id": "high", "name": "Nivel alto", "cost": 60000, "level": 3, "desc": "Chalé, coche de lujo y viajes.", "effect": "+5 Motivación · +3 Reputación · +5% salario en renovaciones" },
+      { "id": "luxury", "name": "Nivel lujo", "cost": 150000, "level": 4, "desc": "Vida de estrella. Todo el mundo lo comenta.", "effect": "+8 Motivación · +6 Reputación · +10% salario en renovaciones" }
+    ]
+  },
+  "savings": {
+    "icon": "🏦",
+    "name": "Banco",
+    "desc": "Tu dinero en el banco genera un 2% de interés anual. Si te despiden, cobras la indemnización de tu seguro."
+  },
+  "donations": {
+    "icon": "❤️",
+    "name": "Donaciones y causas locales",
+    "desc": "Donar a causas locales aumenta tu reputación y la afición. La gente te quiere más.",
+    "options": [
+      { "id": "donate_small", "name": "Donación pequeña a la cantera", "cost": 10000, "desc": "Material deportivo para juveniles.", "effect": "+3 Reputación · +3 Afición" },
+      { "id": "donate_medium", "name": "Donación a la ciudad", "cost": 30000, "desc": "Mejoras en instalaciones municipales.", "effect": "+6 Reputación · +6 Afición" },
+      { "id": "donate_large", "name": "Fundación deportiva", "cost": 80000, "desc": "Creas una fundación a tu nombre.", "effect": "+12 Reputación · +12 Afición · +3 Presidente" }
+    ]
+  },
+  "media": {
+    "icon": "📺",
+    "name": "Medios y prensa",
+    "desc": "Aparecer en medios aumenta tu reputación. Un perfil alto te abre puertas en clubes grandes.",
+    "options": [
+      { "id": "media_small", "name": "Entrevista local", "cost": 5000, "desc": "Radio y prensa provincial.", "effect": "+3 Reputación" },
+      { "id": "media_medium", "name": "Documental deportivo", "cost": 20000, "desc": "Un documental sobre tu metodología.", "effect": "+7 Reputación" },
+      { "id": "media_large", "name": "Campaña nacional", "cost": 60000, "desc": "Anuncio y presencia en medios nacionales.", "effect": "+15 Reputación" }
+    ]
+  },
+  "property": {
+    "icon": "🏡",
+    "name": "Propiedades e inversiones",
+    "desc": "Compra propiedades que generan rentas pasivas cada temporada. Son tuyas para siempre.",
+    "options": [
+      { "id": "piso", "name": "Piso en alquiler", "cost": 80000, "income": 8000, "desc": "Renta pasiva modesta." },
+      { "id": "local", "name": "Local comercial", "cost": 180000, "income": 18000, "desc": "Ingresos estables." },
+      { "id": "chalet", "name": "Chalet en la costa", "cost": 400000, "income": 40000, "desc": "Alto rendimiento." },
+      { "id": "clinica", "name": "Clínica deportiva", "cost": 800000, "income": 80000, "desc": "Inversión de élite." }
+    ]
+  },
+  "insurance": {
+    "icon": "🛡️",
+    "name": "Seguro de despido",
+    "desc": "Si te despiden, cobras una indemnización. El seguro básico cubre 1 año de salario; el premium, 2 años."
+  }
+}

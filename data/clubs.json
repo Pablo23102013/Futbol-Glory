@@ -1,0 +1,92 @@
+{
+  "leagues": [
+    {
+      "id": 1,
+      "name": "1ª Autonómica",
+      "groups": ["Grupo Norte","Grupo Sur","Grupo Este","Grupo Oeste","Grupo Centro"],
+      "clubs": [
+        "CD Norte","UD Sur","CF Este","SD Oeste","AD Centro",
+        "Racing Norte","Atlético Sur","Deportivo Este","Sporting Oeste","Cultural Centro",
+        "Real Norte","Unión Sur","CF Este B","SD Oeste B","AD Centro B",
+        "CD Norte B","UD Sur B","CF Este C"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "3ª RFEF",
+      "groups": ["Grupo 1","Grupo 2","Grupo 3","Grupo 4","Grupo 5","Grupo 6","Grupo 7","Grupo 8","Grupo 9","Grupo 10"],
+      "clubs": [
+        "CD Arosa","UD Somozas","CF Noia","SD Sarriana","AD Alondras","CD Choco",
+        "UD Ourense","CF Ribadumia","SD Compostela","CD Estradense","UD Paiosaco",
+        "CF Fisterra","SD Foz","CD Lugo B","UD Vilalbés","CF Viveiro","SD Negreira","CD Baio"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "2ª RFEF",
+      "groups": ["Grupo 1","Grupo 2","Grupo 3","Grupo 4","Grupo 5"],
+      "clubs": [
+        "RCD Celta B","Real Valladolid B","CD Lugo","UD Ibiza","SD Ponferradina",
+        "Cultural Leonesa","CF Rayo Majadahonda","UD San Sebastián de los Reyes",
+        "AD Alcorcón","CD Badajoz","CF Talavera","UD Vecindario",
+        "CD Atlético Baleares","CF Intercity","CD Alcoyano","UD Alzira",
+        "CF La Nucía","UD San Fernando"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "1ª RFEF",
+      "groups": ["Grupo 1","Grupo 2"],
+      "clubs": [
+        "Racing de Ferrol","CD Castellón","UD Almería","CF Fuenlabrada",
+        "Real Murcia","UD Las Palmas B","CD Mirandés","SD Huesca",
+        "CD Eldense","CF Amorebieta","SD Eibar","Real Sociedad B",
+        "CD Leganés","UD Alcorcón","AD Ceuta","CF Deportivo La Coruña",
+        "Real Irún","SD Logroñés"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "2ª División",
+      "groups": ["Liga"],
+      "clubs": [
+        "Real Zaragoza","Real Oviedo","Sporting de Gijón","Racing de Santander",
+        "UD Las Palmas","CD Tenerife","Real Huesca","CD Leganés",
+        "UD Almería","Real Valladolid","CD Mirandés","SD Eibar",
+        "FC Andorra","Real Burgos","CD Eldense","Real Amorebieta"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "1ª División",
+      "groups": ["Liga"],
+      "clubs": [
+        "Real Madrid","FC Barcelona","Atlético de Madrid","Sevilla FC",
+        "Real Betis","Real Sociedad","Athletic Club","Villarreal CF",
+        "Valencia CF","Girona FC","CA Osasuna","Celta de Vigo",
+        "RCD Mallorca","UD Almería","Rayo Vallecano","Getafe CF",
+        "UD Las Palmas","Deportivo Alavés"
+      ]
+    }
+  ],
+  "colors": {
+    "Real Madrid": "#ffffff",
+    "FC Barcelona": "#a50044",
+    "Atlético de Madrid": "#cb3524",
+    "Sevilla FC": "#d81920",
+    "Real Betis": "#00954c",
+    "Real Sociedad": "#0067b1",
+    "Athletic Club": "#ee2523",
+    "Villarreal CF": "#ffe667",
+    "Valencia CF": "#f18e00",
+    "Girona FC": "#d40000",
+    "CA Osasuna": "#d91a21",
+    "Celta de Vigo": "#8ac3ee",
+    "RCD Mallorca": "#e20613",
+    "UD Almería": "#e20613",
+    "Rayo Vallecano": "#ffffff",
+    "Getafe CF": "#005999",
+    "UD Las Palmas": "#ffe400",
+    "Deportivo Alavés": "#0761af"
+  }
+}

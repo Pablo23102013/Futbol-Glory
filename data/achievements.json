@@ -1,0 +1,142 @@
+[
+  {
+    "id": "first_season",
+    "icon": "🎬",
+    "name": "Primera temporada",
+    "desc": "Completa tu primera temporada como entrenador.",
+    "reward": { "money": 5000, "rep": 3 }
+  },
+  {
+    "id": "first_title",
+    "icon": "🏆",
+    "name": "Primer título",
+    "desc": "Gana tu primera liga.",
+    "reward": { "money": 30000, "rep": 10 }
+  },
+  {
+    "id": "first_promotion",
+    "icon": "📈",
+    "name": "Primer ascenso",
+    "desc": "Consigue tu primer ascenso de categoría.",
+    "reward": { "money": 20000, "rep": 8 }
+  },
+  {
+    "id": "three_promotions",
+    "icon": "🚀",
+    "name": "Tres ascensos",
+    "desc": "Consigue 3 ascensos en tu carrera.",
+    "reward": { "money": 100000, "rep": 25 }
+  },
+  {
+    "id": "five_titles",
+    "icon": "👑",
+    "name": "Cinco títulos",
+    "desc": "Gana 5 ligas.",
+    "reward": { "money": 200000, "rep": 40 }
+  },
+  {
+    "id": "hundred_wins",
+    "icon": "💯",
+    "name": "100 victorias",
+    "desc": "Gana 100 partidos como entrenador.",
+    "reward": { "money": 50000, "rep": 15 }
+  },
+  {
+    "id": "elite_coach",
+    "icon": "⭐",
+    "name": "Entrenador élite",
+    "desc": "Alcanza un OVR de 85.",
+    "reward": { "money": 100000, "rep": 30, "unique": "ovr_plus_1" }
+  },
+  {
+    "id": "president",
+    "icon": "👑",
+    "name": "Presidente",
+    "desc": "Conviértete en presidente de un club.",
+    "reward": { "money": 50000, "rep": 20 }
+  },
+  {
+    "id": "millionaire",
+    "icon": "💰",
+    "name": "Millonario",
+    "desc": "Acumula 1M€ en dinero personal.",
+    "reward": { "money": 0, "rep": 30 }
+  },
+  {
+    "id": "world_class",
+    "icon": "🌍",
+    "name": "Clase mundial",
+    "desc": "Alcanza un OVR de 99.",
+    "reward": { "money": 500000, "rep": 100, "unique": "secret_club" }
+  },
+  {
+    "id": "first_division",
+    "icon": "🇪🇸",
+    "name": "Primera División",
+    "desc": "Entrena en 1ª División.",
+    "reward": { "money": 80000, "rep": 20 }
+  },
+  {
+    "id": "ten_seasons",
+    "icon": "📅",
+    "name": "Veterano",
+    "desc": "Completa 10 temporadas como entrenador.",
+    "reward": { "money": 100000, "rep": 25 }
+  },
+  {
+    "id": "cup_winner",
+    "icon": "🏆",
+    "name": "Campeón de Copa",
+    "desc": "Gana la Copa del Rey.",
+    "reward": { "money": 150000, "rep": 40 }
+  },
+  {
+    "id": "bourse_master",
+    "icon": "📈",
+    "name": "Tiburón de la bolsa",
+    "desc": "Ten acciones en 5 clubes diferentes.",
+    "reward": { "money": 50000, "rep": 15 }
+  },
+  {
+    "id": "dual_president",
+    "icon": "👔",
+    "name": "Multipresidente",
+    "desc": "Sé presidente de 2 clubes a la vez.",
+    "reward": { "money": 200000, "rep": 50 }
+  },
+  {
+    "id": "cameo_season",
+    "icon": "🎯",
+    "name": "Temporada perfecta",
+    "desc": "Gana liga y copa en la misma temporada.",
+    "reward": { "money": 300000, "rep": 60 }
+  },
+  {
+    "id": "charity",
+    "icon": "❤️",
+    "name": "Filántropo",
+    "desc": "Dona 100K€ en total a causas locales.",
+    "reward": { "money": 0, "rep": 30 }
+  },
+  {
+    "id": "european_champion",
+    "icon": "🌍",
+    "name": "Campeón de Europa",
+    "desc": "Gana la Champions Glory.",
+    "reward": { "money": 400000, "rep": 80, "unique": "ovr_plus_1" }
+  },
+  {
+    "id": "derby_king",
+    "icon": "⚔️",
+    "name": "Rey del derbi",
+    "desc": "Gana 3 derbis consecutivos.",
+    "reward": { "money": 40000, "rep": 15 }
+  },
+  {
+    "id": "youth_master",
+    "icon": "🌱",
+    "name": "Maestro de cantera",
+    "desc": "Ten 5 juveniles destacados en la cantera.",
+    "reward": { "money": 30000, "rep": 10 }
+  }
+]

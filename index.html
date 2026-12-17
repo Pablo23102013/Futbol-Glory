@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fútbol Glory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="notifications"></div>
+
+<header id="mainHeader" style="display:none">
+  <div class="logo">⚽ FÚTBOL GLORY</div>
+  <div class="header-stats">
+    <div class="hstat ovr"><span class="lbl">OVR</span><span class="val" id="hOvr">15</span></div>
+    <div class="hstat"><span class="lbl">Temp</span><span class="val" id="hSeason">1</span></div>
+    <div class="hstat"><span class="lbl">Edad</span><span class="val" id="hAge">20</span></div>
+    <div class="hstat"><span class="lbl">Liga</span><span class="val" id="hLeague">-</span></div>
+    <div class="hstat money"><span class="lbl">Personal</span><span class="val" id="hMoney">0€</span></div>
+    <div class="hstat"><span class="lbl">🏅</span><span class="val" id="hAch">0/0</span></div>
+    <button class="hstat sound-btn" id="btnSound" onclick="toggleSound()" title="Activar/desactivar sonido">🔇</button>
+  </div>
+</header>
+
+<div id="app">
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="hero">
+      <h1>FÚTBOL GLORY</h1>
+      <p class="sub">De don nadie a leyenda. Construye tu carrera como entrenador.</p>
+      <button class="btn" id="btnContinue" style="display:none;margin-bottom:12px" onclick="continueCareer()">▶ CONTINUAR CARRERA</button>
+      <button class="btn" onclick="showScreen('create')">INICIAR NUEVA CARRERA</button>
+      <button class="btn ghost" style="margin-top:8px;display:none" id="btnDelete" onclick="deleteCareer()">BORRAR PARTIDA</button>
+      <div class="mechanics">
+        <div class="mech"><div class="ico">🏟️</div><h4>6 Ligas + Amistar</h4><p>Desde 1ª Autonómica hasta 1ª División.</p></div>
+        <div class="mech"><div class="ico">📈</div><h4>Bolsa de clubes</h4><p>Compra acciones de cualquier club. Con 51% eres presidente.</p></div>
+        <div class="mech"><div class="ico">👑</div><h4>Gestión presidencial</h4><p>Estadio, patrocinadores, empleados, presupuesto.</p></div>
+        <div class="mech"><div class="ico">🏆</div><h4>Copa, Europa y logros</h4><p>Competiciones, achievements con recompensas únicas.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE -->
+  <div class="screen" id="screen-create">
+    <div class="card neon">
+      <h2>👤 CREA TU ENTRENADOR</h2>
+      <div class="form-group">
+        <label>Nombre y apellidos</label>
+        <input type="text" id="inpName" placeholder="Ej: Javier Moreno" maxlength="30">
+      </div>
+      <div class="form-group">
+        <label>Apodo (cómo te llamará la prensa)</label>
+        <select id="inpNick"></select>
+      </div>
+      <div class="form-group">
+        <label>Dificultad</label>
+        <div class="difficulty-grid" id="difficultyList">
+          <div class="diff-option" data-diff="easy" onclick="selectDifficulty('easy')">
+            <div class="dico">🌱</div>
+            <div class="dname">Fácil</div>
+            <div class="ddesc">Más dinero, menos lesiones, objetivos bajos.</div>
+          </div>
+          <div class="diff-option selected" data-diff="normal" onclick="selectDifficulty('normal')">
+            <div class="dico">⚖️</div>
+            <div class="dname">Normal</div>
+            <div class="ddesc">Experiencia equilibrada.</div>
+          </div>
+          <div class="diff-option" data-diff="hard" onclick="selectDifficulty('hard')">
+            <div class="dico">🔥</div>
+            <div class="dname">Difícil</div>
+            <div class="ddesc">Más lesiones, objetivos altos, mercado caro.</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Elige tu perfil</label>
+        <div class="profiles" id="profilesList"></div>
+      </div>
+      <div id="attrAllocation" style="display:none">
+        <h3 style="margin-bottom:8px">Distribuye tus puntos extra</h3>
+        <p class="muted" style="margin-bottom:12px">Tienes puntos extra para subir atributos. La media debe llegar a 15.</p>
+        <div class="attr-alloc" id="attrAllocList"></div>
+        <div class="points-left">Puntos restantes: <span class="num" id="pointsLeft">0</span></div>
+      </div>
+      <button class="btn full" style="margin-top:16px" id="btnCreate" disabled onclick="createCoach()">CONTINUAR</button>
+    </div>
+  </div>
+
+  <!-- OFFERS -->
+  <div class="screen" id="screen-offers">
+    <div class="card neon">
+      <h2>📩 OFERTAS DISPONIBLES</h2>
+      <p class="muted" style="margin-bottom:16px">Elige tu destino. Cada oferta tiene una duración de contrato y condiciones distintas.</p>
+      <div class="offers-list" id="offersList"></div>
+      <button class="btn ghost full" style="margin-top:16px" onclick="skipOffers()">Continuar en mi club actual</button>
+    </div>
+  </div>
+
+  <!-- CAREER -->
+  <div class="screen" id="screen-career">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('dashboard')">Dashboard</div>
+      <div class="tab" onclick="switchTab('club')">Club</div>
+      <div class="tab" onclick="switchTab('squad')">Plantilla</div>
+      <div class="tab" onclick="switchTab('vida')">💼 Vida</div>
+      <div class="tab" onclick="switchTab('bourse')">📈 Bolsa</div>
+      <div class="tab" onclick="switchTab('league')">Liga</div>
+      <div class="tab" onclick="switchTab('cup')">🏆 Copa</div>
+      <div class="tab" onclick="switchTab('europe')">🌍 Europa</div>
+      <div class="tab" onclick="switchTab('trophies')">🏅 Vitrina</div>
+      <div class="tab" onclick="switchTab('history')">Historial</div>
+      <div class="tab" onclick="switchTab('stats')">Estadísticas</div>
+    </div>
+    <div class="tab-content active" id="tab-dashboard"></div>
+    <div class="tab-content" id="tab-club"></div>
+    <div class="tab-content" id="tab-squad"></div>
+    <div class="tab-content" id="tab-vida"></div>
+    <div class="tab-content" id="tab-bourse"></div>
+    <div class="tab-content" id="tab-league"></div>
+    <div class="tab-content" id="tab-cup"></div>
+    <div class="tab-content" id="tab-europe"></div>
+    <div class="tab-content" id="tab-trophies"></div>
+    <div class="tab-content" id="tab-history"></div>
+    <div class="tab-content" id="tab-stats"></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

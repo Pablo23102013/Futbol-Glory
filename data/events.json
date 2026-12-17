@@ -1,0 +1,102 @@
+{
+  "pressQuestions": [
+    "¿Cómo afronta el próximo partido?",
+    "¿Hay presión por los resultados?",
+    "¿Qué opina del rival?",
+    "¿Siente que se juega el puesto?",
+    "¿Qué valoración hace de la temporada hasta ahora?",
+    "¿Cree que el equipo está preparado para el ascenso?",
+    "¿Cómo está el vestuario?",
+    "¿Le preocupa la clasificación?",
+    "¿Qué espera del mercado de invierno?",
+    "¿Hay algún jugador que le esté sorprendiendo?"
+  ],
+  "presidentPositive": [
+    "Muy bien, sigue así. Te reto a acabar entre los 2 primeros.",
+    "Estoy muy satisfecho con tu trabajo. Reto: ganar la liga.",
+    "El equipo está volando. Reto: no perder más de 3 partidos en casa.",
+    "Los resultados son excelentes. Reto: acabar con la mejor defensa.",
+    "La afición está encantada. Reto: llegar a la final de la Copa.",
+    "El consejo está muy contento. Reto: clasificarnos para Europa.",
+    "Estás haciendo un gran trabajo. Reto: ganar el próximo derbi."
+  ],
+  "presidentNegative": [
+    "Muy mal. Si no mejoras, estás fuera. Reto: salir del descenso.",
+    "No estoy contento. Reto: ganar los próximos 3 partidos.",
+    "El equipo no compite. Reto: acabar entre los 10 primeros.",
+    "Los resultados no acompañan. Reto: mejorar la defensa.",
+    "La afición está descontenta. Reto: ganar el próximo partido en casa.",
+    "El consejo está preocupado. Reto: acabar la primera vuelta entre los 8 primeros.",
+    "Necesitas reaccionar. Reto: dos victorias consecutivas."
+  ],
+  "rumors": [
+    "El Madrid sigue a tu delantero estrella.",
+    "Tu segundo entrenador podría fichar por un club de Primera.",
+    "Un grande de Europa pregunta por tu central.",
+    "El seleccionador nacional está siguiendo a tu mediapunta.",
+    "Un club de la Premier quiere pagar la cláusula de tu portero.",
+    "Tu asistente técnico ha recibido una oferta para ser primer entrenador.",
+    "La prensa nacional especula con tu futuro en un banquillo de élite.",
+    "Un club asiático ofrece un contrato millonario a tu capitán.",
+    "Tu canterano estrella está en la agenda de tres grandes.",
+    "Se rumorea que el presidente está buscando sustituto."
+  ],
+  "opponentScorers": [
+    "delantero rival",
+    "extremo rival",
+    "centrocampista rival",
+    "defensa rival",
+    "cabeza del central rival",
+    "penalti del capitán rival",
+    "contrataque letal del rival",
+    "jugada individual del mediapunta rival"
+  ],
+  "goalTemplates": [
+    "Gol de {player} al {min}'",
+    "¡Golazo de {player} al {min}'!",
+    "Gol de {player} de cabeza al {min}'",
+    "Penalti convertido por {player} al {min}'",
+    "Gol de {player} tras gran jugada colectiva al {min}'",
+    "Gol de {player} al {min}' con un disparo desde fuera del área",
+    "Gol de {player} al {min}' en un córner",
+    "¡Gol de {player} al {min}'! El estadio se viene abajo"
+  ],
+  "yellowTemplates": [
+    "Amarilla para un jugador de tu equipo",
+    "Amarilla por protestar",
+    "Amarilla por falta táctica",
+    "Amarilla al capitán por una entrada dura",
+    "Amarilla por perder tiempo"
+  ],
+  "redTemplates": [
+    "¡Roja directa! Tu equipo juega con 10",
+    "¡Segunda amarilla! Tu equipo se queda con 10",
+    "Roja por una entrada temeraria",
+    "Roja al último defensa por cortar un ataque"
+  ],
+  "saveTemplates": [
+    "Paradón del portero",
+    "¡Qué parada! El portero salva al equipo",
+    "El portero desvía un disparo a córner",
+    "Manos firmes del portero en un disparo lejano",
+    "El portero se luce con una doble parada"
+  ],
+  "injuryTemplates": [
+    "Un jugador tuyo se retira lesionado",
+    "Problemas físicos para un jugador de tu equipo",
+    "Un jugador tuyo pide el cambio por molestias",
+    "Se duele un jugador de tu equipo tras un choque"
+  ],
+  "postcardQuotes": [
+    "El trabajo duro siempre da resultados.",
+    "Cada temporada es un aprendizaje.",
+    "Esto es solo el principio.",
+    "El fútbol no entiende de excusas.",
+    "La pasión por este deporte es lo que nos mueve.",
+    "Los sueños se construyen jornada a jornada.",
+    "Nunca es tarde para escribir una nueva página.",
+    "El vestuario es mi segunda familia.",
+    "Ganar es importante, pero competir es esencial.",
+    "El próximo título empieza en la próxima jornada."
+  ]
+}
