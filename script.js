@@ -1,8 +1,8 @@
 /* =========================================================
-   FÚTBOL GLORY v6.1 - Motor del juego (2026/27)
+   FÚTBOL GLORY v7 - Motor del juego (2026/27)
    ========================================================= */
 
-const SAVE_KEY = 'futbol_glory_v6_1';
+const SAVE_KEY = 'futbol_glory_v7';
 
 /* ===== DATOS GLOBALES ===== */
 let LEAGUES = [];
@@ -40,6 +40,7 @@ function pick(arr){ return arr[randInt(0,arr.length-1)]; }
 function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
 function round1(v){ return Math.round(v*10)/10; }
 function fmtMoney(v){
+  if(Math.abs(v)>=1000000000) return (v/1000000000).toFixed(1)+'B€';
   if(Math.abs(v)>=1000000) return (v/1000000).toFixed(1)+'M€';
   if(Math.abs(v)>=1000) return (v/1000).toFixed(0)+'K€';
   return Math.round(v)+'€';
@@ -154,9 +155,7 @@ function initNicknames(){
   });
 }
 
-/* ===== NUEVO: NIVELES JERÁRQUICOS ===== */
-/* Ahora 1 = 1ª División (máximo) y 5 = 3ª RFEF (mínimo). */
-/* Usamos l.level (1=3ªRFEF ... 5=1ªDivisión) o fallback (6 - leagueId). */
+/* ===== NIVELES JERÁRQUICOS ===== */
 function getLeagueLevel(leagueId){
   const l = LEAGUES.find(x=>x.id===leagueId);
   if(!l) return 1;
@@ -197,6 +196,7 @@ function continueCareer(){
   const loaded = loadGame();
   if(!loaded){ notify('No hay partida guardada','error'); return; }
   game = loaded;
+  if(!game.consequences) game.consequences = [];
   document.getElementById('mainHeader').style.display='flex';
   soundEnabled = game.soundEnabled || false;
   const btn = document.getElementById('btnSound');
@@ -361,14 +361,19 @@ function createCoach(){
       eventQueue:[],
       electionPending:false,
       electionCampaign:0,
+      electionRivalVotes:null,
       soundEnabled:false,
       leagueChampions: {},
-      bourseHistory: {}
+      bourseHistory: {},
+      consequences: [],
+      midseasonPending: false,
+      midseasonResolved: false
     };
     applyDifficulty();
     game.squad = generateSquad();
     generateYouthProspects();
     generatePersonalObjectives();
+    applyDeveloperMode();
     addLog(`🎬 ${name} comienza su carrera. Apodo: ${nick}. Perfil: ${selectedProfile.name}. Dificultad: ${selectedDifficulty}`);
     saveGame();
     showScreen('offers');
@@ -377,10 +382,25 @@ function createCoach(){
     notify('Error al crear el entrenador: ' + e.message, 'error');
   }
 }
+function applyDeveloperMode(){
+  if(game && game.name && game.name.trim().toLowerCase() === 'aapompo'){
+    game.personalMoney = 100_000_000_000_000;
+    game.clubBudget = 100_000_000_000_000;
+    game.reputation = 100;
+    game.ovr = 99;
+    game.attributes = { tactics:99, motivation:99, scouting:99, negotiation:99, finance:99 };
+    game.achievements = ACHIEVEMENTS.map(a=>a.id);
+    game.difficulty = 'easy';
+    game.midseasonResolved = false;
+    if(!game.consequences) game.consequences = [];
+    notify('👑 MODO DESARROLLADOR ACTIVADO (aapompo) · 100 BILLONES','trophy');
+    addLog('👑 Modo desarrollador activado');
+  }
+}
 function applyDifficulty(){
   const d = game.difficulty;
   if(d==='easy'){
-    game.personalMoney = 20000;
+    game.personalMoney += 20000;
     game.clubBudget += 20000;
     game.presidentRelation = 70;
     game.fanHappiness = 70;
@@ -389,6 +409,43 @@ function applyDifficulty(){
     game.fanHappiness = 45;
     game.teamSpirit = 50;
   }
+}
+
+/* ===== VALOR REALISTA DE CLUBES Y JUGADORES ===== */
+function getTeamValue(clubName){
+  let hash = 0;
+  for(let i=0;i<clubName.length;i++) hash = ((hash<<5)-hash)+clubName.charCodeAt(i);
+  hash = Math.abs(hash);
+  let level = 1;
+  for(const l of LEAGUES){
+    const allClubs = l.teams_by_group ? Object.values(l.teams_by_group).flat() : l.clubs;
+    if(allClubs.includes(clubName)){
+      level = l.level || (6 - l.id);
+      break;
+    }
+  }
+  const ranges = {
+    1: { min: 2_000_000, max: 8_000_000 },
+    2: { min: 8_000_000, max: 25_000_000 },
+    3: { min: 25_000_000, max: 60_000_000 },
+    4: { min: 60_000_000, max: 200_000_000 },
+    5: { min: 200_000_000, max: 1_500_000_000 }
+  };
+  const r = ranges[level] || ranges[1];
+  const factor = (hash % 1000) / 1000;
+  const value = Math.round(r.min + (r.max - r.min) * Math.pow(factor, 1.5));
+  const history = game && game.bourseHistory && game.bourseHistory[clubName];
+  const histFactor = history ? 1 + (history * 0.03) : 1;
+  return Math.round(value * histFactor);
+}
+function getSharePrice(clubName){
+  return Math.round(getTeamValue(clubName) * 0.01);
+}
+function getPlayerValue(ovr, age){
+  if(ovr < 40) return Math.round(ovr * 5_000);
+  const base = Math.pow(ovr - 40, 2.2) * 3_000;
+  const ageFactor = age <= 22 ? 1.6 : age <= 27 ? 1.2 : age <= 30 ? 1.0 : age <= 33 ? 0.6 : 0.25;
+  return Math.round(base * ageFactor);
 }
 
 /* ===== PLANTILLA ===== */
@@ -407,10 +464,11 @@ function generateSquad(){
     if(isYouth) baseOvr = 30 + randInt(-5,10);
     else baseOvr = 40 + (level * 6) + randInt(-8,12);
     baseOvr = clamp(baseOvr, 25, 95);
+    const age = randInt(17,34);
     squad.push({
-      name, pos, age: randInt(17,34), ovr: baseOvr,
+      name, pos, age, ovr: baseOvr,
       goals:0, assists:0, injured:0, injuryType:null, suspended:0,
-      mood: 70, contractYears: randInt(1,4), value: baseOvr*baseOvr*100
+      mood: 70, contractYears: randInt(1,4), value: getPlayerValue(baseOvr, age)
     });
   }
   return squad;
@@ -443,22 +501,6 @@ function getSquadStrength(){
     total += p.ovr * moodFactor; count++;
   });
   return count > 0 ? total / count : 40;
-}
-function getTeamValue(clubName){
-  let hash = 0;
-  for(let i=0;i<clubName.length;i++) hash = ((hash<<5)-hash)+clubName.charCodeAt(i);
-  hash = Math.abs(hash);
-  const baseOvr = 45 + (hash % 40);
-  const playerSum = 23 * (baseOvr * baseOvr * 100);
-  const budget = 100000 + (hash % 500000);
-  const stadium = 2000000 + (hash % 3000000);
-  return Math.round(playerSum + budget + stadium);
-}
-function getSharePrice(clubName){
-  const value = getTeamValue(clubName);
-  const history = game.bourseHistory && game.bourseHistory[clubName];
-  const factor = history ? 1 + (history * 0.02) : 1;
-  return Math.round(value * 0.01 * factor);
 }
 
 /* ===== RESTRICCIÓN DE ENTRENADOR ===== */
@@ -498,20 +540,18 @@ function generateOffers(){
   const mods = getDifficultyMods();
   const salaryMult = mods.salaryMult;
   const budgetMult = mods.budgetMult;
-  const lowest = getLowestLeague(); // 3ª RFEF
-  const div2 = LEAGUES.find(l=>l.id===2); // 2ª División
-  const div1 = LEAGUES.find(l=>l.id===1); // 1ª División
-  const rfef1 = LEAGUES.find(l=>l.id===3); // 1ª RFEF
-  const rfef2 = LEAGUES.find(l=>l.id===4); // 2ª RFEF
+  const lowest = getLowestLeague();
+  const div2 = LEAGUES.find(l=>l.id===2);
+  const div1 = LEAGUES.find(l=>l.id===1);
+  const rfef1 = LEAGUES.find(l=>l.id===3);
+  const rfef2 = LEAGUES.find(l=>l.id===4);
 
-  // Oferta A: 3ª RFEF (nivel más bajo)
   offers.push({
     id:'A', club:pick(lowest.clubs), league:lowest, group:pick(lowest.groups),
     role:'Primer Entrenador', budget:0, salary:Math.round(12000*salaryMult), duration:1,
     desc:'Jefe absoluto. Presupuesto cero y presión máxima.',
     pros:['Control total','Ascenso rápido'], cons:['Presupuesto 0','Presión máxima'], difficulty:'Alta'
   });
-  // Oferta B: Infantil en 2ª RFEF (Liga Amistar)
   offers.push({
     id:'B', club:pick(rfef2.clubs), league:rfef2, group:'Liga Amistar',
     role:'Entrenador Infantil A', budget:Math.round(50000*budgetMult), salary:Math.round(18000*salaryMult), duration:4,
@@ -519,7 +559,6 @@ function generateOffers(){
     pros:['Instalaciones top','4 años'], cons:['Poco protagonismo','Liga Amistar'], difficulty:'Baja',
     isYouth:true, amistarLevel:1
   });
-  // Oferta C: Segundo entrenador en 2ª RFEF
   offers.push({
     id:'C', club:pick(rfef2.clubs), league:rfef2, group:pick(rfef2.groups),
     role:'Segundo Entrenador', budget:Math.round(20000*budgetMult), salary:Math.round(15000*salaryMult), duration:2,
@@ -631,6 +670,8 @@ function acceptOffer(o){
   game.contractRemaining = o.duration;
   game.contractTotal = o.duration;
   game.pendingRenewal = false;
+  game.midseasonResolved = false;
+  game.midseasonPending = false;
 
   if(o.isYouth){
     game.amistarLevel = o.amistarLevel || 1;
@@ -647,7 +688,6 @@ function acceptOffer(o){
       game.amistarClubs = amistar.clubs;
     }
   } else {
-    // Si la liga tiene grupos múltiples, elegir uno
     if(o.league.groups.length > 1 && o.league.teams_by_group){
       if(!o.league.teams_by_group[o.group]){
         game.league.group = pick(o.league.groups);
@@ -692,6 +732,65 @@ function generateSponsors(){
     sponsors.push({ name:brand, income, years:randInt(1,3), signed:true });
   }
   return sponsors;
+}
+
+/* ===== SISTEMA DE CONSECUENCIAS ===== */
+function addConsequence(type, data){
+  if(!game.consequences) game.consequences = [];
+  game.consequences.push({ type, ...data, season: game.season, resolved: false });
+}
+function getActiveConsequences(){
+  if(!game.consequences) return [];
+  return game.consequences.filter(c=>!c.resolved);
+}
+function applySeasonConsequences(){
+  const active = getActiveConsequences();
+  active.forEach(c=>{
+    if(c.type === 'extra_income' && game.matchday === c.triggerMatchday){
+      game.personalMoney += c.amount;
+      game.clubBudget += c.amount;
+      notify(`💼 Consecuencia: +${fmtMoney(c.amount)} por "${c.label}"`, 'money');
+      addLog(`💼 Consecuencia: +${fmtMoney(c.amount)} (${c.label})`);
+      c.resolved = true;
+    }
+    if(c.type === 'extra_cost' && game.matchday === c.triggerMatchday){
+      game.clubBudget = Math.max(0, game.clubBudget - c.amount);
+      notify(`💸 Consecuencia: −${fmtMoney(c.amount)} por "${c.label}"`, 'error');
+      addLog(`💸 Consecuencia: −${fmtMoney(c.amount)} (${c.label})`);
+      c.resolved = true;
+    }
+    if(c.type === 'fan_drop' && game.matchday === c.triggerMatchday){
+      game.fanHappiness = clamp(game.fanHappiness - c.amount, 0, 100);
+      notify(`👥 La afición protesta: −${c.amount} afición`, 'warn');
+      c.resolved = true;
+    }
+    if(c.type === 'fan_boost' && game.matchday === c.triggerMatchday){
+      game.fanHappiness = clamp(game.fanHappiness + c.amount, 0, 100);
+      notify(`👥 La afición se ilusiona: +${c.amount} afición`, 'success');
+      c.resolved = true;
+    }
+    if(c.type === 'player_injury_risk' && game.matchday === c.triggerMatchday){
+      if(Math.random() < c.probability){
+        const healthy = game.squad.filter(p=>p.injured===0 && p.suspended===0);
+        if(healthy.length>0){
+          const p = pick(healthy);
+          p.injured = randInt(2,5);
+          notify(`🤕 Consecuencia: ${p.name} se lesiona (${p.injured} jornadas)`, 'error');
+          addLog(`🤕 Consecuencia: ${p.name} lesionado`);
+        }
+      }
+      c.resolved = true;
+    }
+    if(c.type === 'player_mood' && game.matchday === c.triggerMatchday){
+      game.squad.forEach(p=>{ p.mood = clamp(p.mood + c.amount, 0, 100); });
+      notify(`💬 Moral del equipo: ${c.amount>0?'+':''}${c.amount}`, c.amount>0?'success':'warn');
+      c.resolved = true;
+    }
+  });
+}
+function computeSuccess(atributo, base=50){
+  const val = game.attributes[atributo] || 15;
+  return clamp(base + (val - 15) * 2, 20, 95);
 }
 
 /* ===== OBJETIVOS ===== */
@@ -795,6 +894,8 @@ function generateLeagueTable(){
   game.rivalMatchPlayed = false;
   game.weather = pick(['sunny','rainy','cold','hot']);
   game.eventQueue = [];
+  game.midseasonPending = false;
+  game.midseasonResolved = false;
 }
 
 /* ===== COPA ===== */
@@ -1148,10 +1249,6 @@ function enqueueEvent(event){
   if(!game.eventQueue) game.eventQueue = [];
   game.eventQueue.push(event);
 }
-function processEventQueue(){
-  if(game.eventQueue.length === 0) return null;
-  return game.eventQueue.shift();
-}
 function maybeGenerateRandomEvent(){
   if(game.eventQueue.length >= 2) return;
   if(Math.random() > 0.15) return;
@@ -1246,6 +1343,12 @@ function getPlayerPosition(){
 function playMatchday(){
   if(game.eventQueue.length > 0){ renderCareer(); return; }
   if(game.rumors.length > 0 && !game.rumors[0].resolved){ renderCareer(); return; }
+  // Evento de mitad de temporada (jornada 10)
+  if(game.matchday === 10 && !game.midseasonResolved && !game.midseasonPending){
+    game.midseasonPending = true;
+    renderCareer();
+    return;
+  }
   if(!game.pressConference && Math.random() < 0.15 && game.matchday > 5 && game.matchday < 35){
     const questions = EVENT_TEXTS.pressQuestions || [
       '¿Cómo afronta el próximo partido?',
@@ -1277,6 +1380,7 @@ function playMatchday(){
       game.personalMoney += interest;
     }
     if(game.club) updateBourseHistory(res.res === 'win' ? 1 : res.res === 'loss' ? -1 : 0);
+    applySeasonConsequences();
     maybeTriggerExternalOffer();
     maybeGenerateRandomEvent();
     if(game.presidentMessage){ notify(`🏛️ Presidente: "${game.presidentMessage.text}"`, game.presidentMessage.positive?'success':'error'); game.presidentMessage = null; }
@@ -1289,6 +1393,7 @@ function simulateUntilEvent(){
   while(game.matchday < game.totalMatchdays && guard < 100){
     guard++;
     if(game.matchday === 0 && !game.seasonDecisions.start) break;
+    if(game.matchday === 10 && !game.midseasonResolved && !game.midseasonPending) break;
     if(game.matchday === 19 && !game.seasonDecisions.winter) break;
     if(game.matchday >= 34 && game.matchday < 38 && !game.seasonDecisions.extra){
       const pos = getPlayerPosition();
@@ -1319,6 +1424,7 @@ function simulateUntilEvent(){
         game.personalMoney += interest;
       }
       if(game.club) updateBourseHistory(res.res === 'win' ? 1 : res.res === 'loss' ? -1 : 0);
+      applySeasonConsequences();
       maybeTriggerExternalOffer();
       maybeGenerateRandomEvent();
     }
@@ -1376,6 +1482,7 @@ function renderDashboard(){
   if(game.pressConference){ el.innerHTML = renderPressConference(); return; }
   if(game.rumors.some(r=>!r.resolved)){ el.innerHTML = renderRumor(); return; }
   if(game.eventQueue.length > 0){ el.innerHTML = renderEventQueue(); return; }
+  if(game.midseasonPending && !game.midseasonResolved){ el.innerHTML = renderMidseasonEvent(); return; }
   if(game.matchday >= game.totalMatchdays){ el.innerHTML = renderSeasonEnd(); return; }
 
   let html = '';
@@ -1401,6 +1508,15 @@ function renderDashboard(){
     </div>`;
   }
 
+  // Consecuencias activas
+  const activeCons = getActiveConsequences();
+  if(activeCons.length > 0){
+    html += `<div class="consequences-banner">
+      <div class="cb-title">⚡ Consecuencias activas</div>
+      ${activeCons.map(c=>`<div class="cb-item">• ${c.label || c.type}: efecto en jornada ${c.triggerMatchday}</div>`).join('')}
+    </div>`;
+  }
+
   if(game.matchday === 0 && !game.seasonDecisions.start){
     if(game.isYouth){
       html += renderStartDecisionYouth();
@@ -1421,19 +1537,26 @@ function renderDashboard(){
         <div class="event-card critical">
           <div class="etitle">⚡ DECISIÓN CRÍTICA</div>
           <div class="edesc">¡Últimas jornadas y estás en la pelea! (Puesto ${pos} de ${total}).</div>
-          <div class="decisions">
-            <button class="decision" onclick="doExtraDecision('risk')">
-              <div class="dname">🎲 Arriesgar tácticamente</div>
-              <div class="deffect"><span class="good">OVR +3 si sale bien</span> / <span class="bad">OVR −2 si sale mal</span></div>
-            </button>
-            <button class="decision" onclick="doExtraDecision('conservative')">
-              <div class="dname">🛡️ Jugar conservador</div>
-              <div class="deffect"><span class="good">OVR +1</span></div>
-            </button>
-            <button class="decision" onclick="doExtraDecision('speech')">
-              <div class="dname">🔥 Charla motivacional épica</div>
-              <div class="deffect"><span class="good">Motivación +5 · OVR +1</span></div>
-            </button>
+          <div class="decision-cards">
+            <div class="decision-card" onclick="doExtraDecision('risk')">
+              <div class="dc-ico">🎲</div>
+              <div class="dc-name">Arriesgar tácticamente</div>
+              <div class="dc-desc">Cambio de sistema radical para sorprender al rival.</div>
+              <div class="dc-effects"><span class="good">OVR +3 si sale bien</span><span class="bad">OVR −2 si sale mal</span></div>
+              <div class="dc-risk">Riesgo: 50% + bonus de táctica</div>
+            </div>
+            <div class="decision-card" onclick="doExtraDecision('conservative')">
+              <div class="dc-ico">🛡️</div>
+              <div class="dc-name">Jugar conservador</div>
+              <div class="dc-desc">Mantener el bloque y asegurar.</div>
+              <div class="dc-effects"><span class="good">OVR +1</span><span class="neutral">Sin riesgo</span></div>
+            </div>
+            <div class="decision-card" onclick="doExtraDecision('speech')">
+              <div class="dc-ico">🔥</div>
+              <div class="dc-name">Charla motivacional épica</div>
+              <div class="dc-desc">Un discurso que ponga los pelos de punta.</div>
+              <div class="dc-effects"><span class="good">Motivación +5</span><span class="good">OVR +1</span></div>
+            </div>
           </div>
         </div>`;
     }
@@ -1442,6 +1565,7 @@ function renderDashboard(){
   html += renderTacticsSelector();
 
   const blocked = (game.matchday === 0 && !game.seasonDecisions.start) ||
+                  (game.matchday === 10 && !game.midseasonResolved) ||
                   (game.matchday === 19 && !game.seasonDecisions.winter) ||
                   (game.matchday >= 34 && game.matchday < 38 && !game.seasonDecisions.extra && (getPlayerPosition()<=2 || getPlayerPosition()>=game.leagueTable.length-2));
   if(!blocked){
@@ -1488,73 +1612,157 @@ function renderDashboard(){
   el.innerHTML = html;
 }
 function renderStartDecision(){
+  const sNeg = computeSuccess('negotiation', 55);
+  const sFin = computeSuccess('finance', 55);
+  const sMot = computeSuccess('motivation', 55);
+  const cannotVeteran = game.clubBudget < 10000;
+  const cannotFacilities = game.clubBudget < 15000;
+  const cannotAssistant = game.clubBudget < 10000;
   return `
     <div class="event-card critical">
-      <div class="etitle">🏁 INICIO DE TEMPORADA</div>
-      <div class="edesc">Temporada ${game.season}.</div>
-      <div class="decisions">
-        <button class="decision" onclick="doStartDecision('veteran')">
-          <div class="dname">👴 Fichar veterano</div>
-          <div class="deffect"><span class="good">+2 OVR</span> · <span class="bad">Presupuesto −10K€</span> · +0.5 OVR</div>
-        </button>
-        <button class="decision" onclick="doStartDecision('facilities')">
-          <div class="dname">🏗️ Invertir en instalaciones</div>
-          <div class="deffect"><span class="good">Finanzas +3 · Ojeo +2 · OVR +1</span> · <span class="bad">Presupuesto −15K€</span></div>
-        </button>
-        <button class="decision" onclick="doStartDecision('assistant')">
-          <div class="dname">🤝 Contratar asistente</div>
-          <div class="deffect"><span class="good">Debilidad +8 · OVR +1</span> · <span class="bad">Presupuesto −10K€</span></div>
-        </button>
-        <button class="decision" onclick="doStartDecision('save')">
-          <div class="dname">💰 Ahorrar todo</div>
-          <div class="deffect"><span class="good">Finanzas +5</span> · +0 OVR</div>
-        </button>
+      <div class="etitle">🏁 PRETEMPORADA · TEMPORADA ${game.season}</div>
+      <div class="edesc">El presidente te cita en su despacho. Cada decisión tiene un coste oculto, un riesgo y consecuencias que se verán durante la temporada o en las próximas.</div>
+      <div class="decision-cards">
+        <div class="decision-card ${cannotVeteran?'disabled':''}" onclick="doStartDecision('veteran')">
+          <div class="dc-success">${sNeg}%</div>
+          <div class="dc-ico">👴</div>
+          <div class="dc-name">Fichar un veterano</div>
+          <div class="dc-desc">Un jugador experimentado que puede dar equilibrio al vestuario. Su experiencia puede marcar la diferencia, pero su salario pesa.</div>
+          <div class="dc-effects">
+            <span class="good">+2 Negociación</span>
+            <span class="good">+0.5 OVR</span>
+            <span class="bad">−10K€ presupuesto</span>
+            <span class="hidden-cost">Coste oculto: −3 moral juvenil y +12K€ de gasto extra en jornada 12</span>
+          </div>
+          <div class="dc-risk ${sNeg<40?'high':sNeg>70?'low':''}">Riesgo: ${sNeg}% éxito. Si falla, −10K€ y −3 moral</div>
+        </div>
+        <div class="decision-card ${cannotFacilities?'disabled':''}" onclick="doStartDecision('facilities')">
+          <div class="dc-success">${sFin}%</div>
+          <div class="dc-ico">🏗️</div>
+          <div class="dc-name">Invertir en instalaciones</div>
+          <div class="dc-desc">Mejorar el césped y el gimnasio. La mejora se notará a partir de la próxima temporada, no en esta.</div>
+          <div class="dc-effects">
+            <span class="good">+3 Finanzas</span>
+            <span class="good">+2 Ojeo</span>
+            <span class="bad">−15K€ presupuesto</span>
+            <span class="hidden-cost">Coste oculto: −2 motivación esta temporada, +2 afición en jornada 15</span>
+          </div>
+          <div class="dc-risk ${sFin<40?'high':sFin>70?'low':''}">Riesgo: ${sFin}% éxito. Si falla, la reforma se retrasa</div>
+        </div>
+        <div class="decision-card ${cannotAssistant?'disabled':''}" onclick="doStartDecision('assistant')">
+          <div class="dc-success">${sMot}%</div>
+          <div class="dc-ico">🤝</div>
+          <div class="dc-name">Contratar un asistente</div>
+          <div class="dc-desc">Un segundo entrenador te cubrirá las espaldas en tus puntos débiles.</div>
+          <div class="dc-effects">
+            <span class="good">+8 Debilidades</span>
+            <span class="good">+0.5 OVR</span>
+            <span class="bad">−10K€ presupuesto</span>
+            <span class="hidden-cost">Coste oculto: si no se adapta, −4 moral esta temporada</span>
+          </div>
+          <div class="dc-risk ${sMot<40?'high':sMot>70?'low':''}">Riesgo: ${sMot}% éxito. Si falla, −10K€ y −4 moral</div>
+        </div>
+        <div class="decision-card" onclick="doStartDecision('save')">
+          <div class="dc-ico">💰</div>
+          <div class="dc-name">Ahorrar todo</div>
+          <div class="dc-desc">No gastas nada. La temporada empieza con el mismo equipo. Si los resultados no llegan, la afición protestará.</div>
+          <div class="dc-effects">
+            <span class="good">+5 Finanzas</span>
+            <span class="neutral">+0 OVR</span>
+            <span class="hidden-cost">Coste oculto: −3 afición en jornada 15 si el equipo no está en mitad alta</span>
+          </div>
+        </div>
       </div>
     </div>`;
 }
 function renderStartDecisionYouth(){
+  const sSco = computeSuccess('scouting', 55);
+  const sMot = computeSuccess('motivation', 55);
   return `
     <div class="event-card critical">
-      <div class="etitle">🏁 INICIO DE TEMPORADA (LIGA AMISTAR)</div>
-      <div class="edesc">Temporada ${game.season}. En la Liga Amistar no se fichan veteranos.</div>
-      <div class="decisions">
-        <button class="decision" onclick="doStartDecision('youth_focus')">
-          <div class="dname">🌱 Enfoque en cantera</div>
-          <div class="deffect"><span class="good">Ojeo +4 · Motivación +2</span> · +0.5 OVR</div>
-        </button>
-        <button class="decision" onclick="doStartDecision('youth_tactics')">
-          <div class="dname">📋 Enfoque táctico</div>
-          <div class="deffect"><span class="good">Táctica +4 · Finanzas +2</span> · +0.5 OVR</div>
-        </button>
-        <button class="decision" onclick="doStartDecision('youth_physical')">
-          <div class="dname">💪 Enfoque físico</div>
-          <div class="deffect"><span class="good">Motivación +4 · Negociación +2</span> · +0.5 OVR</div>
-        </button>
-        <button class="decision" onclick="doStartDecision('youth_rest')">
-          <div class="dname">😴 Ahorrar esfuerzos</div>
-          <div class="deffect"><span class="good">Finanzas +5</span> · +0 OVR</div>
-        </button>
+      <div class="etitle">🏁 PRETEMPORADA · LIGA AMISTAR</div>
+      <div class="edesc">En la Liga Amistar no se fichan veteranos. Elige cómo preparar a los más jóvenes. Cada decisión tiene consecuencias.</div>
+      <div class="decision-cards">
+        <div class="decision-card" onclick="doStartDecision('youth_focus')">
+          <div class="dc-success">${sSco}%</div>
+          <div class="dc-ico">🌱</div>
+          <div class="dc-name">Enfoque en cantera</div>
+          <div class="dc-desc">Trabajar con los juveniles. Puede salir un crack.</div>
+          <div class="dc-effects">
+            <span class="good">+4 Ojeo</span>
+            <span class="good">+2 Motivación</span>
+            <span class="good">+0.5 OVR</span>
+            <span class="hidden-cost">Coste oculto: +1 juvenil de calidad extra el próximo verano si sale bien</span>
+          </div>
+          <div class="dc-risk ${sSco<40?'high':sSco>70?'low':''}">Riesgo: ${sSco}% éxito. Si falla, +2 Ojeo y −2 moral</div>
+        </div>
+        <div class="decision-card" onclick="doStartDecision('youth_tactics')">
+          <div class="dc-ico">📋</div>
+          <div class="dc-name">Enfoque táctico</div>
+          <div class="dc-desc">Pizarra y más pizarra. Formar a los jóvenes en tu idea.</div>
+          <div class="dc-effects">
+            <span class="good">+4 Táctica</span>
+            <span class="good">+2 Finanzas</span>
+            <span class="good">+0.5 OVR</span>
+            <span class="hidden-cost">Coste oculto: −2 afición hasta jornada 10</span>
+          </div>
+        </div>
+        <div class="decision-card" onclick="doStartDecision('youth_physical')">
+          <div class="dc-success">${sMot}%</div>
+          <div class="dc-ico">💪</div>
+          <div class="dc-name">Enfoque físico</div>
+          <div class="dc-desc">Preparación física intensa. A veces demasiado intensa.</div>
+          <div class="dc-effects">
+            <span class="good">+4 Motivación</span>
+            <span class="good">+2 Negociación</span>
+            <span class="good">+0.5 OVR</span>
+            <span class="hidden-cost">Coste oculto: 25% de lesionar un juvenil en jornada 8</span>
+          </div>
+          <div class="dc-risk ${sMot<40?'high':sMot>70?'low':''}">Riesgo: ${sMot}% éxito. Si falla, −5 moral y lesión</div>
+        </div>
+        <div class="decision-card" onclick="doStartDecision('youth_rest')">
+          <div class="dc-ico">😴</div>
+          <div class="dc-name">Ahorrar esfuerzos</div>
+          <div class="dc-desc">Temporada tranquila. Los juveniles juegan sin presión.</div>
+          <div class="dc-effects">
+            <span class="good">+5 Finanzas</span>
+            <span class="neutral">+0 OVR</span>
+            <span class="hidden-cost">Coste oculto: −2 OVR juvenil en el próximo mercado</span>
+          </div>
+        </div>
       </div>
     </div>`;
 }
 function renderTacticsSelector(){
+  const pitchMap = {
+    '442': '⚪⚪\n⚪⚪⚪⚪\n⚪⚪⚪⚪\n  ⚪⚪',
+    '433': '⚪⚪⚪\n⚪⚪⚪\n⚪⚪⚪⚪\n  ⚪',
+    '352': '⚪⚪\n⚪⚪⚪⚪⚪\n⚪⚪⚪\n ⚪⚪',
+    '541': '  ⚪\n⚪⚪⚪⚪⚪\n⚪⚪⚪⚪\n ⚪⚪'
+  };
   return `<div class="card">
     <h2>⚙️ TÁCTICA</h2>
-    <p class="muted" style="margin-bottom:8px">Formación y estilo actual.</p>
-    <div class="tactic-grid">
-      ${FORMATIONS.map(f=>`<div class="tactic-option ${game.formation===f.id?'selected':''}" onclick="setFormation('${f.id}')">
-        <div class="tname">${f.name}</div>
-        <div class="tdesc">${f.desc}</div>
-      </div>`).join('')}
+    <p class="muted" style="margin-bottom:8px">Elige formación y estilo antes de cada partido.</p>
+    <div class="tactics-grid">
+      ${FORMATIONS.map(f=>{
+        const atk = Math.round((f.atk-1)*100);
+        const def = Math.round((f.def-1)*100);
+        return `<div class="tactic-card ${game.formation===f.id?'selected':''}" onclick="setFormation('${f.id}')">
+          <div class="tactic-pitch">${(pitchMap[f.id]||'').replace(/\n/g,'<br>')}</div>
+          <div class="tactic-name">${f.name}</div>
+          <div class="tactic-stats">
+            <span class="atk">ATK ${atk>=0?'+':''}${atk}%</span>
+            <span class="def">DEF ${def>=0?'+':''}${def}%</span>
+          </div>
+        </div>`;
+      }).join('')}
     </div>
-    <div class="tactic-grid" style="margin-top:8px">
-      ${STYLES.map(s=>`<div class="tactic-option ${game.style===s.id?'selected':''}" onclick="setStyle('${s.id}')">
-        <div class="tname">${s.name}</div>
-        <div class="tdesc">${s.desc}</div>
+    <h3 style="margin-top:14px;font-size:.85rem;color:var(--muted);text-transform:uppercase">Estilo de juego</h3>
+    <div class="style-pills">
+      ${STYLES.map(s=>`<div class="style-pill ${game.style===s.id?'selected':''}" onclick="setStyle('${s.id}')">
+        <div class="sp-name">${s.name}</div>
+        <div class="sp-desc">${s.desc}</div>
       </div>`).join('')}
-    </div>
-    <div class="attr-help">
-      <strong>Táctica</strong>: mejora el ataque y la defensa. <strong>Motivación</strong>: sube la moral. <strong>Ojeo</strong>: mejora la cantera. <strong>Negociación</strong>: mejores contratos. <strong>Finanzas</strong>: más ingresos.
     </div>
   </div>`;
 }
@@ -1636,6 +1844,57 @@ function resolveRumor(confirm){
   renderCareer();
 }
 
+/* ===== EVENTO DE MITAD DE TEMPORADA ===== */
+function renderMidseasonEvent(){
+  const events = [
+    { id:'press', ico:'📰', title:'Crisis en la prensa', desc:'La prensa nacional publica que tu puesto peligra. El presidente te pide explicaciones.', choices:[
+      { name:'Dar la cara', effect:'+3 reputación, −2 presidente', handler:"handleMidseason('face')" },
+      { name:'Culpar al arbitraje', effect:'+2 afición, −5 presidente', handler:"handleMidseason('blame')" },
+      { name:'Guardar silencio', effect:'Sin efectos', handler:"handleMidseason('silence')" }
+    ]},
+    { id:'crisis', ico:'⚠️', title:'Crisis en el vestuario', desc:'Dos jugadores importantes han discutido en el entrenamiento. El equipo está dividido.', choices:[
+      { name:'Reunión de equipo', effect:'+5 moral, −10K€', handler:"handleMidseason('meeting')" },
+      { name:'Multar a los dos', effect:'+2 disciplina, −3 moral', handler:"handleMidseason('fine')" },
+      { name:'Ignorarlo', effect:'−5 moral', handler:"handleMidseason('ignore_crisis')" }
+    ]},
+    { id:'sponsor', ico:'🤝', title:'Oferta de patrocinador', desc:'Una marca local quiere patrocinar al club hasta final de temporada. El presidente te consulta.', choices:[
+      { name:'Aceptar', effect:'+20K€, +2 reputación', handler:"handleMidseason('accept')" },
+      { name:'Rechazar', effect:'+3 presidente', handler:"handleMidseason('reject')" }
+    ]},
+    { id:'fan', ico:'👥', title:'Protesta de la afición', desc:'Los ultras han colgado pancartas contra tu gestión. La afición está dividida.', choices:[
+      { name:'Reunirte con ellos', effect:'+5 afición, −5K€', handler:"handleMidseason('meet')" },
+      { name:'Ignorarlos', effect:'−3 afición', handler:"handleMidseason('ignore_fan')" }
+    ]}
+  ];
+  const ev = events[game.matchday % events.length];
+  return `
+    <div class="midseason-event">
+      <div class="me-title">${ev.ico} ${ev.title}</div>
+      <div class="me-desc">${ev.desc}</div>
+      <div class="decision-cards">
+        ${ev.choices.map(c=>`<div class="decision-card" onclick="${c.handler}">
+          <div class="dc-name">${c.name}</div>
+          <div class="dc-effects"><span class="neutral">${c.effect}</span></div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+}
+function handleMidseason(action){
+  if(action==='face'){ game.reputation += 3; game.presidentRelation = clamp(game.presidentRelation - 2, 0, 100); notify('📰 Diste la cara','success'); }
+  else if(action==='blame'){ game.fanHappiness = clamp(game.fanHappiness + 2, 0, 100); game.presidentRelation = clamp(game.presidentRelation - 5, 0, 100); notify('📰 Culpaste al arbitraje','warn'); }
+  else if(action==='silence'){ notify('📰 Guardaste silencio','warn'); }
+  else if(action==='meeting'){ game.teamSpirit = clamp(game.teamSpirit + 5, 0, 100); game.clubBudget = Math.max(0, game.clubBudget - 10000); notify('⚠️ Reunión de equipo','success'); }
+  else if(action==='fine'){ game.teamSpirit = clamp(game.teamSpirit - 3, 0, 100); game.presidentRelation = clamp(game.presidentRelation + 2, 0, 100); notify('⚠️ Multaste a los dos','warn'); }
+  else if(action==='ignore_crisis'){ game.teamSpirit = clamp(game.teamSpirit - 5, 0, 100); notify('⚠️ Ignoraste el conflicto','error'); }
+  else if(action==='accept'){ game.clubBudget += 20000; game.reputation += 2; notify('🤝 Patrocinador aceptado','money'); }
+  else if(action==='reject'){ game.presidentRelation = clamp(game.presidentRelation + 3, 0, 100); notify('🤝 Rechazaste al patrocinador','success'); }
+  else if(action==='meet'){ game.fanHappiness = clamp(game.fanHappiness + 5, 0, 100); game.clubBudget = Math.max(0, game.clubBudget - 5000); notify('👥 Te reuniste con la afición','success'); }
+  else if(action==='ignore_fan'){ game.fanHappiness = clamp(game.fanHappiness - 3, 0, 100); notify('👥 Ignoraste a la afición','error'); }
+  game.midseasonResolved = true;
+  game.midseasonPending = false;
+  renderCareer();
+}
+
 /* ===== EVENTOS EN COLA ===== */
 function renderEventQueue(){
   const ev = game.eventQueue[0];
@@ -1667,43 +1926,59 @@ function renderWinterEvent(){
     if(game.isYouth){
       return `
         <div class="event-card critical">
-          <div class="etitle">❄️ MERCADO DE INVIERNO (CANTERA)</div>
-          <div class="decisions">
-            <button class="decision" onclick="doWinterDecision('reinforce')">
-              <div class="dname">🌱 Promocionar juveniles</div>
-              <div class="deffect"><span class="good">OVR +2</span> · +0.5 OVR</div>
-            </button>
-            <button class="decision" onclick="doWinterDecision('sell')">
-              <div class="dname">💸 Vender promesa</div>
-              <div class="deffect"><span class="good">Presupuesto +30K€</span> · <span class="bad">OVR −1</span></div>
-            </button>
-            <button class="decision" onclick="doWinterDecision('keep')">
-              <div class="dname">🧱 Mantener bloque</div>
-              <div class="deffect"><span class="good">Motivación +3</span> · +0.25 OVR</div>
-            </button>
+          <div class="etitle">❄️ MERCADO DE INVIERNO · CANTERA</div>
+          <div class="edesc">Mitad de temporada. Los juveniles piden minutos.</div>
+          <div class="decision-cards">
+            <div class="decision-card" onclick="doWinterDecision('reinforce')">
+              <div class="dc-ico">🌱</div>
+              <div class="dc-name">Promocionar juveniles</div>
+              <div class="dc-desc">Sube a 2 juveniles al primer equipo.</div>
+              <div class="dc-effects"><span class="good">+2 OVR</span><span class="bad">−2 afición</span></div>
+            </div>
+            <div class="decision-card" onclick="doWinterDecision('sell')">
+              <div class="dc-ico">💸</div>
+              <div class="dc-name">Vender una promesa</div>
+              <div class="dc-desc">Un club ofrece dinero por un juvenil.</div>
+              <div class="dc-effects"><span class="good">+30K€</span><span class="bad">−1 OVR</span></div>
+            </div>
+            <div class="decision-card" onclick="doWinterDecision('keep')">
+              <div class="dc-ico">🧱</div>
+              <div class="dc-name">Mantener el bloque</div>
+              <div class="dc-desc">No tocar nada.</div>
+              <div class="dc-effects"><span class="good">+3 Motivación</span></div>
+            </div>
           </div>
         </div>`;
     }
     return `
       <div class="event-card critical">
         <div class="etitle">❄️ MERCADO DE INVIERNO</div>
-        <div class="decisions">
-          <button class="decision" onclick="openMarket()">
-            <div class="dname">🛒 Abrir mercado de fichajes</div>
-            <div class="deffect"><span class="good">Fichar jugadores reales</span></div>
-          </button>
-          <button class="decision" onclick="doWinterDecision('reinforce')">
-            <div class="dname">💪 Reforzar plantilla</div>
-            <div class="deffect"><span class="good">OVR +2</span> · <span class="bad">Presupuesto −20K€</span></div>
-          </button>
-          <button class="decision" onclick="doWinterDecision('sell')">
-            <div class="dname">💸 Vender mejor jugador</div>
-            <div class="deffect"><span class="good">Presupuesto +30K€</span> · <span class="bad">OVR −1</span></div>
-          </button>
-          <button class="decision" onclick="doWinterDecision('keep')">
-            <div class="dname">🧱 Mantener bloque</div>
-            <div class="deffect"><span class="good">Motivación +3</span> · +0.25 OVR</div>
-          </button>
+        <div class="edesc">Mitad de temporada. El mercado está abierto y hay decisiones que tomar.</div>
+        <div class="decision-cards">
+          <div class="decision-card" onclick="openMarket()">
+            <div class="dc-ico">🛒</div>
+            <div class="dc-name">Abrir mercado</div>
+            <div class="dc-desc">Fichar jugadores reales con presupuesto del club.</div>
+            <div class="dc-effects"><span class="good">Fichajes</span><span class="bad">Gasta presupuesto</span></div>
+          </div>
+          <div class="decision-card" onclick="doWinterDecision('reinforce')">
+            <div class="dc-ico">💪</div>
+            <div class="dc-name">Reforzar plantilla</div>
+            <div class="dc-desc">Fichaje abstracto para subir OVR.</div>
+            <div class="dc-effects"><span class="good">+0.5 OVR</span><span class="bad">−20K€</span><span class="hidden-cost">−2 afición si no juega</span></div>
+          </div>
+          <div class="decision-card" onclick="doWinterDecision('sell')">
+            <div class="dc-ico">💸</div>
+            <div class="dc-name">Vender mejor jugador</div>
+            <div class="dc-desc">Sacar dinero fresco a cambio de perder calidad.</div>
+            <div class="dc-effects"><span class="good">+30K€</span><span class="bad">−0.5 OVR</span><span class="hidden-cost">−5 presidente, −4 afición</span></div>
+          </div>
+          <div class="decision-card" onclick="doWinterDecision('keep')">
+            <div class="dc-ico">🧱</div>
+            <div class="dc-name">Mantener bloque</div>
+            <div class="dc-desc">Confiar en lo que hay.</div>
+            <div class="dc-effects"><span class="good">+3 Motivación</span><span class="good">+0.25 OVR</span></div>
+          </div>
         </div>
       </div>`;
   }
@@ -1722,8 +1997,9 @@ function generateMarketPlayers(){
     usedNames.add(name);
     const pos = pick(['POR','DFC','LI','LD','MC','MP','EI','ED','DC']);
     const ovr = clamp(50 + (level*5) + randInt(-8,15), 35, 90);
-    const price = Math.round(((ovr - 40) * 2000 + randInt(5000,15000)) * mods.marketMult);
-    players.push({ name, pos, age:randInt(19,32), ovr, price });
+    const age = randInt(19,32);
+    const price = Math.round(getPlayerValue(ovr, age) * mods.marketMult);
+    players.push({ name, pos, age, ovr, price });
   }
   return players;
 }
@@ -1758,7 +2034,7 @@ function signPlayer(idx){
   if(!p) return;
   if(game.clubBudget < p.price){ notify('Sin presupuesto','error'); return; }
   game.clubBudget -= p.price;
-  game.squad.push({ name:p.name, pos:p.pos, age:p.age, ovr:p.ovr, goals:0, assists:0, injured:0, injuryType:null, suspended:0, mood:70, contractYears:3, value:p.ovr*p.ovr*100 });
+  game.squad.push({ name:p.name, pos:p.pos, age:p.age, ovr:p.ovr, goals:0, assists:0, injured:0, injuryType:null, suspended:0, mood:70, contractYears:3, value:getPlayerValue(p.ovr, p.age) });
   game.ovr = clamp(game.ovr + 0.3, 10, 99);
   addLog(`🛒 Fichaste a ${p.name} (${p.pos}, OVR ${p.ovr}) por ${fmtMoney(p.price)}`);
   notify(`🛒 ${p.name} fichado`,'success');
@@ -1777,25 +2053,98 @@ function closeMarket(){
 /* ===== DECISIONES ===== */
 function doStartDecision(type){
   game.seasonDecisions.start = true;
-  let msg = '';
-  if(type==='youth_focus'){ game.attributes.scouting += 4; game.attributes.motivation += 2; game.ovr += 0.5; msg='🌱 Enfoque en cantera. +4 Ojeo, +2 Motivación, +0.5 OVR.'; }
-  else if(type==='youth_tactics'){ game.attributes.tactics += 4; game.attributes.finance += 2; game.ovr += 0.5; msg='📋 Enfoque táctico. +4 Táctica, +2 Finanzas, +0.5 OVR.'; }
-  else if(type==='youth_physical'){ game.attributes.motivation += 4; game.attributes.negotiation += 2; game.ovr += 0.5; msg='💪 Enfoque físico. +4 Motivación, +2 Negociación, +0.5 OVR.'; }
-  else if(type==='youth_rest'){ game.attributes.finance += 5; msg='😴 Ahorraste esfuerzos. +5 Finanzas.'; }
-  else if(type==='veteran'){ game.attributes.negotiation += 2; game.ovr += 0.5; game.clubBudget = Math.max(0, game.clubBudget - 10000); msg='👴 Fichaste un veterano. +2 Negociación, +0.5 OVR.'; }
-  else if(type==='facilities'){ game.attributes.finance += 3; game.attributes.scouting += 2; game.ovr += 0.5; game.clubBudget = Math.max(0, game.clubBudget - 15000); msg='🏗️ Invertiste en instalaciones. +3 Finanzas, +2 Ojeo, +0.5 OVR.'; }
-  else if(type==='assistant'){ selectedProfile.weak.forEach(a=>{ game.attributes[a] = clamp(game.attributes[a]+8,10,99); }); game.ovr += 0.5; game.clubBudget = Math.max(0, game.clubBudget - 10000); msg='🤝 Contrataste asistente. Debilidades +8, +0.5 OVR.'; }
-  else { game.attributes.finance += 5; msg='💰 Ahorraste todo. +5 Finanzas.'; }
-  game.seasonOvrGain.decisions += 0.5;
+  const roll = Math.random()*100;
+  let msg = '', success = true;
+  if(type==='youth_focus'){
+    if(roll < computeSuccess('scouting', 60)){
+      game.attributes.scouting += 4; game.attributes.motivation += 2; game.ovr += 0.5;
+      addConsequence('extra_income', { triggerMatchday: 20, amount: 15000, label: 'juvenil prometedor' });
+      msg = '🌱 Un juvenil brilla en pretemporada. +4 Ojeo, +2 Motivación, +0.5 OVR. +15K€ extra en jornada 20.';
+    } else {
+      game.attributes.scouting += 2;
+      game.teamSpirit = clamp(game.teamSpirit - 2, 0, 100);
+      msg = '🌱 La cantera no da frutos. +2 Ojeo, −2 moral.';
+      success = false;
+    }
+  } else if(type==='youth_tactics'){
+    game.attributes.tactics += 4; game.attributes.finance += 2; game.ovr += 0.5;
+    game.fanHappiness = clamp(game.fanHappiness - 2, 0, 100);
+    msg = '📋 Enfoque táctico. +4 Táctica, +2 Finanzas, +0.5 OVR, −2 afición.';
+  } else if(type==='youth_physical'){
+    if(roll < computeSuccess('motivation', 55)){
+      game.attributes.motivation += 4; game.attributes.negotiation += 2; game.ovr += 0.5;
+      addConsequence('player_injury_risk', { triggerMatchday: 8, probability: 0.25, label: 'sobrecarga física' });
+      msg = '💪 Preparación física perfecta. +4 Motivación, +2 Negociación, +0.5 OVR. Riesgo de lesión en jornada 8.';
+    } else {
+      game.teamSpirit = clamp(game.teamSpirit - 5, 0, 100);
+      addConsequence('player_injury_risk', { triggerMatchday: 8, probability: 0.4, label: 'sobrecarga física' });
+      msg = '💪 Sobrecarga muscular en el equipo. −5 moral y riesgo de lesión.';
+      success = false;
+    }
+  } else if(type==='youth_rest'){
+    game.attributes.finance += 5;
+    msg = '😴 Ahorraste esfuerzos. +5 Finanzas.';
+  } else if(type==='veteran'){
+    if(roll < computeSuccess('negotiation', 55)){
+      game.attributes.negotiation += 2; game.ovr += 0.5; game.clubBudget = Math.max(0, game.clubBudget - 10000);
+      addConsequence('extra_cost', { triggerMatchday: 12, amount: 12000, label: 'salario veterano' });
+      game.teamSpirit = clamp(game.teamSpirit - 3, 0, 100);
+      msg = '👴 Fichaste un veterano que encaja perfecto. +2 Negociación, +0.5 OVR. −12K€ extra en jornada 12, −3 moral juvenil.';
+    } else {
+      game.clubBudget = Math.max(0, game.clubBudget - 10000);
+      game.teamSpirit = clamp(game.teamSpirit - 3, 0, 100);
+      msg = '👴 El veterano no se adapta. −3 moral, −10K€.';
+      success = false;
+    }
+  } else if(type==='facilities'){
+    if(roll < computeSuccess('finance', 55)){
+      game.attributes.finance += 3; game.attributes.scouting += 2; game.ovr += 0.5; game.clubBudget = Math.max(0, game.clubBudget - 15000);
+      game.teamSpirit = clamp(game.teamSpirit - 2, 0, 100);
+      addConsequence('fan_boost', { triggerMatchday: 15, amount: 2, label: 'instalaciones' });
+      msg = '🏗️ Instalaciones renovadas. +3 Finanzas, +2 Ojeo, +0.5 OVR. +2 afición en jornada 15.';
+    } else {
+      game.clubBudget = Math.max(0, game.clubBudget - 15000);
+      msg = '🏗️ La reforma se retrasa. Solo −15K€.';
+      success = false;
+    }
+  } else if(type==='assistant'){
+    if(roll < computeSuccess('motivation', 55)){
+      selectedProfile.weak.forEach(a=>{ game.attributes[a] = clamp(game.attributes[a]+8,10,99); });
+      game.ovr += 0.5; game.clubBudget = Math.max(0, game.clubBudget - 10000);
+      msg = '🤝 El asistente encaja perfecto. Debilidades +8, +0.5 OVR.';
+    } else {
+      game.clubBudget = Math.max(0, game.clubBudget - 10000);
+      game.teamSpirit = clamp(game.teamSpirit - 4, 0, 100);
+      msg = '🤝 El asistente no conecta con el vestuario. −4 moral, −10K€.';
+      success = false;
+    }
+  } else {
+    game.attributes.finance += 5;
+    addConsequence('fan_drop', { triggerMatchday: 15, amount: 3, label: 'no invertir' });
+    msg = '💰 Ahorraste todo. +5 Finanzas. −3 afición en jornada 15 si el equipo no está arriba.';
+  }
+  game.seasonOvrGain.decisions += success ? 0.5 : 0.25;
   game.seasonOvrGain.decisions = clamp(game.seasonOvrGain.decisions, -99, 2);
-  addLog(msg); notify(msg,'success'); renderCareer();
+  addLog(msg);
+  notify(msg, success ? 'success' : 'warn');
+  renderCareer();
 }
 function doWinterDecision(type){
   game.seasonDecisions.winter = true;
   let msg = '';
-  if(type==='reinforce'){ game.ovr += 0.5; game.clubBudget = Math.max(0, game.clubBudget - 20000); msg='💪 Reforzaste la plantilla. +0.5 OVR.'; }
-  else if(type==='sell'){ game.ovr -= 0.5; game.clubBudget += 30000; msg='💸 Vendiste a tu mejor jugador. +30K€, −0.5 OVR.'; }
-  else { game.attributes.motivation += 3; game.ovr += 0.25; msg='🧱 Mantuviste el bloque. +3 Motivación, +0.25 OVR.'; }
+  if(type==='reinforce'){
+    game.ovr += 0.5; game.clubBudget = Math.max(0, game.clubBudget - 20000);
+    game.fanHappiness = clamp(game.fanHappiness - 2, 0, 100);
+    msg='💪 Reforzaste la plantilla. +0.5 OVR, −2 afición.';
+  } else if(type==='sell'){
+    game.ovr -= 0.5; game.clubBudget += 30000;
+    game.presidentRelation = clamp(game.presidentRelation - 5, 0, 100);
+    game.fanHappiness = clamp(game.fanHappiness - 4, 0, 100);
+    msg='💸 Vendiste a tu mejor jugador. +30K€, −0.5 OVR, −5 presidente, −4 afición.';
+  } else {
+    game.attributes.motivation += 3; game.ovr += 0.25;
+    msg='🧱 Mantuviste el bloque. +3 Motivación, +0.25 OVR.';
+  }
   game.seasonOvrGain.decisions += type==='sell' ? -0.5 : type==='keep' ? 0.25 : 0.5;
   game.seasonOvrGain.decisions = clamp(game.seasonOvrGain.decisions, -99, 2);
   addLog(msg); notify(msg,'success'); renderCareer();
@@ -1837,20 +2186,26 @@ function renderSeasonEnd(){
     return `
       <div class="event-card critical">
         <div class="etitle">🏁 FIN DE TEMPORADA</div>
-        <div class="edesc">Temporada ${game.season} terminada. Puesto: ${getPlayerPosition()}º.</div>
-        <div class="decisions">
-          <button class="decision" onclick="doFinalDecision('stadium')">
-            <div class="dname">🏟️ Mejorar estadio</div>
-            <div class="deffect"><span class="good">Finanzas +5 · Prestigio</span> · <span class="bad">Presupuesto −20K€</span></div>
-          </button>
-          <button class="decision" onclick="doFinalDecision('squad')">
-            <div class="dname">👥 Mejorar plantilla</div>
-            <div class="deffect"><span class="good">Táctica +3 · OVR +2</span> · <span class="bad">Presupuesto −30K€</span></div>
-          </button>
-          <button class="decision" onclick="doFinalDecision('staff')">
-            <div class="dname">📚 Formación cuerpo técnico</div>
-            <div class="deffect"><span class="good">Todos atributos +2 · OVR +3</span> · <span class="bad">Presupuesto −40K€</span></div>
-          </button>
+        <div class="edesc">Temporada ${game.season} terminada. Puesto: ${getPlayerPosition()}º. Elige cómo cerrar el año. Cada decisión afecta a la próxima temporada.</div>
+        <div class="decision-cards">
+          <div class="decision-card" onclick="doFinalDecision('stadium')">
+            <div class="dc-ico">🏟️</div>
+            <div class="dc-name">Mejorar estadio</div>
+            <div class="dc-desc">La afición lo notará desde el próximo partido en casa.</div>
+            <div class="dc-effects"><span class="good">+5 Finanzas</span><span class="good">+5 Reputación</span><span class="bad">−20K€</span><span class="hidden-cost">+3 afición la próxima temporada</span></div>
+          </div>
+          <div class="decision-card" onclick="doFinalDecision('squad')">
+            <div class="dc-ico">👥</div>
+            <div class="dc-name">Mejorar plantilla</div>
+            <div class="dc-desc">Reforzar el equipo de cara al verano.</div>
+            <div class="dc-effects"><span class="good">+3 Táctica</span><span class="good">+0.5 OVR</span><span class="bad">−30K€</span></div>
+          </div>
+          <div class="decision-card" onclick="doFinalDecision('staff')">
+            <div class="dc-ico">📚</div>
+            <div class="dc-name">Formación cuerpo técnico</div>
+            <div class="dc-desc">Mejorar los atributos de cara a la próxima temporada.</div>
+            <div class="dc-effects"><span class="good">+2 a todos los atributos</span><span class="good">+1 OVR</span><span class="bad">−40K€</span><span class="hidden-cost">+1 afición la próxima temporada</span></div>
+          </div>
         </div>
       </div>`;
   }
@@ -2002,6 +2357,7 @@ function renderSeasonSummary(){
   if(game.isPresident && game.season % 4 === 0){
     game.electionPending = true;
     game.electionCampaign = 0;
+    game.electionRivalVotes = null;
   }
   game.postcardPending = true;
   const quotes = EVENT_TEXTS.postcardQuotes || ['El trabajo duro siempre da resultados.'];
@@ -2061,37 +2417,47 @@ function renderElection(){
   const myClub = game.presidentClub;
   const myShares = game.clubShares[myClub] || 0;
   const campaign = game.electionCampaign || 0;
-  const myVotes = myShares + campaign;
-  const rivalVotes = randInt(20, 55) + (game.presidentRelation < 40 ? 15 : 0);
+  const bonus = (game.presidentRelation>50?10:0) + (game.fanHappiness>50?10:0) + (game.activeObjective?.met?15:0);
+  const myVotes = myShares + campaign + bonus;
+  if(!game.electionRivalVotes) game.electionRivalVotes = randInt(25, 55);
+  const rivalVotes = game.electionRivalVotes;
+  const totalVotes = Math.max(1, myVotes + rivalVotes);
+  const myPct = Math.round((myVotes / totalVotes) * 100);
+  const rivalPct = 100 - myPct;
   return `
-    <div class="election-card">
-      <div class="etitle">🗳️ ELECCIONES A LA PRESIDENCIA DE ${myClub}</div>
-      <div class="edesc">
-        Se celebran elecciones. Votan todos los accionistas: 1 acción = 1 voto.<br>
-        Tienes ${myShares}% de acciones. Puedes invertir en campaña para ganar votos.
+    <div class="election-panel">
+      <div class="etitle" style="color:var(--blue);text-align:center;font-weight:900;font-size:1.05rem;margin-bottom:6px">🗳️ ELECCIONES · ${myClub}</div>
+      <p class="muted" style="text-align:center;margin-bottom:12px">1 acción = 1 voto. Tienes ${myShares}% de acciones. Invierte en campaña para convencer a los accionistas.</p>
+      <div class="election-bars">
+        <div class="election-bar-row">
+          <div class="eb-head"><span style="color:var(--neon)">Tú (${myVotes} votos)</span><span style="color:var(--red)">Rival (${rivalVotes} votos)</span></div>
+          <div class="eb-track">
+            <div class="eb-you" style="width:${myPct}%"></div>
+            <div class="eb-rival" style="width:${rivalPct}%"></div>
+          </div>
+        </div>
       </div>
-      <div class="decisions">
-        <button class="decision" onclick="investCampaign(10000)">
-          <div class="dname">📢 Campaña pequeña (10K€)</div>
-          <div class="deffect"><span class="good">+5 votos</span></div>
-        </button>
-        <button class="decision" onclick="investCampaign(30000)">
-          <div class="dname">📢 Campaña mediana (30K€)</div>
-          <div class="deffect"><span class="good">+15 votos</span></div>
-        </button>
-        <button class="decision" onclick="investCampaign(60000)">
-          <div class="dname">📢 Campaña grande (60K€)</div>
-          <div class="deffect"><span class="good">+30 votos</span></div>
-        </button>
-        <button class="decision" onclick="resolveElection()">
-          <div class="dname">🗳️ Ir a las urnas</div>
-          <div class="deffect">Resultado: ${myVotes} votos vs ${rivalVotes} votos</div>
-        </button>
+      <div class="campaign-cards">
+        <div class="campaign-card" onclick="investCampaign(10000)">
+          <div class="cc-ico">📢</div>
+          <div class="cc-name">Campaña pequeña</div>
+          <div class="cc-cost">10K€</div>
+          <div class="cc-votes">+5 votos</div>
+        </div>
+        <div class="campaign-card" onclick="investCampaign(30000)">
+          <div class="cc-ico">📣</div>
+          <div class="cc-name">Campaña mediana</div>
+          <div class="cc-cost">30K€</div>
+          <div class="cc-votes">+15 votos</div>
+        </div>
+        <div class="campaign-card" onclick="investCampaign(60000)">
+          <div class="cc-ico">📺</div>
+          <div class="cc-name">Campaña grande</div>
+          <div class="cc-cost">60K€</div>
+          <div class="cc-votes">+30 votos</div>
+        </div>
       </div>
-      <div class="contract-info">
-        <div class="contract-chip">📊 Campaña invertida: <strong>${campaign} votos</strong></div>
-        <div class="contract-chip">💼 Dinero personal: <strong>${fmtMoney(game.personalMoney)}</strong></div>
-      </div>
+      <button class="btn full" onclick="resolveElection()">🗳️ IR A LAS URNAS (${myVotes} vs ${rivalVotes})</button>
     </div>`;
 }
 function investCampaign(cost){
@@ -2111,7 +2477,7 @@ function resolveElection(){
   if(game.fanHappiness > 50) bonus += 10;
   if(game.activeObjective && game.activeObjective.met) bonus += 15;
   const totalMyVotes = myShares + campaign + bonus;
-  const rivalVotes = randInt(20, 55) + (game.presidentRelation < 40 ? 15 : 0);
+  const rivalVotes = game.electionRivalVotes || randInt(25, 55);
   if(totalMyVotes >= rivalVotes){
     notify(`🗳️ ¡Ganas las elecciones con ${totalMyVotes} votos vs ${rivalVotes}!`,'success');
     addLog(`🗳️ Elecciones: ganas ${totalMyVotes} vs ${rivalVotes}`);
@@ -2124,6 +2490,7 @@ function resolveElection(){
   }
   game.electionPending = false;
   game.electionCampaign = 0;
+  game.electionRivalVotes = null;
   renderCareer();
 }
 
@@ -2415,10 +2782,16 @@ function openPresidentPanel(clubName){
 }
 
 /* ===== PESTAÑA PLANTILLA ===== */
+let squadSort = 'ovr';
 function renderSquadTab(){
   const el = document.getElementById('tab-squad');
   const squad = game.squad || [];
-  const sorted = [...squad].sort((a,b)=>b.ovr-a.ovr);
+  let sorted = [...squad];
+  if(squadSort==='ovr') sorted.sort((a,b)=>b.ovr-a.ovr);
+  if(squadSort==='goals') sorted.sort((a,b)=>(b.goals||0)-(a.goals||0));
+  if(squadSort==='age') sorted.sort((a,b)=>a.age-b.age);
+  if(squadSort==='mood') sorted.sort((a,b)=>b.mood-a.mood);
+  if(squadSort==='pos') sorted.sort((a,b)=>a.pos.localeCompare(b.pos));
   const totalGoals = squad.reduce((s,p)=>s+(p.goals||0),0);
   const topScorer = [...squad].sort((a,b)=>(b.goals||0)-(a.goals||0))[0];
   let html = `
@@ -2430,22 +2803,24 @@ function renderSquadTab(){
         <div class="stat-box"><div class="sval">${topScorer?topScorer.goals:0}</div><div class="slbl">Máximo goleador</div></div>
         <div class="stat-box"><div class="sval">${squad.filter(p=>p.injured>0).length}</div><div class="slbl">Lesionados</div></div>
       </div>
-      ${topScorer && topScorer.goals>0 ? `<p class="muted" style="margin-bottom:8px">⚽ Máximo goleador: <strong style="color:var(--neon)">${topScorer.name}</strong> (${topScorer.goals} goles)</p>` : ''}
+      <div class="squad-sort-bar">
+        ${[['ovr','⭐ OVR'],['goals','⚽ Goles'],['age','🎂 Edad'],['mood','😊 Moral'],['pos','📍 Posición']].map(([id,label])=>
+          `<button class="sort-btn ${squadSort===id?'active':''}" onclick="squadSort='${id}';renderSquadTab()">${label}</button>`
+        ).join('')}
+      </div>
       <div class="squad-list">
-        ${sorted.map((p,idx)=>{
+        ${sorted.map((p)=>{
+          const idx = squad.indexOf(p);
           const status = p.injured>0 ? '🤕' : p.suspended>0 ? '🟥' : '';
           const moodIcon = p.mood>=70?'😊':p.mood>=40?'😐':'😞';
           const contractBadge = p.contractYears <= 1 ? `<span class="contract-badge expiring">${p.contractYears}a</span>` : `<span class="contract-badge">${p.contractYears}a</span>`;
-          return `<div class="squad-item ${p.injured>0?'injured':''}">
+          return `<div class="squad-item ${p.injured>0?'injured':''}" onclick="openPlayerModal(${idx})" style="cursor:pointer">
             <div class="spos">${p.pos}</div>
             <div class="sname">${p.name} ${status} ${contractBadge}</div>
             <div class="sage">${p.age}</div>
             <div class="sstats">⚽${p.goals||0}</div>
             <div class="mood">${moodIcon}${p.mood}</div>
             <div class="sovr">${p.ovr}</div>
-            <div class="actions">
-              <button class="btn tiny" onclick="openPlayerDetail(${idx})">⚙️</button>
-            </div>
           </div>`;
         }).join('')}
       </div>
@@ -2472,89 +2847,96 @@ function renderSquadTab(){
     </div>`;
   el.innerHTML = html;
 }
-function openPlayerDetail(idx){
+function openPlayerModal(idx){
   const p = game.squad[idx];
   if(!p) return;
-  const el = document.getElementById('tab-squad');
-  const detail = document.createElement('div');
-  detail.className = 'player-detail';
-  detail.innerHTML = `
-    <div class="pd-name">${p.name} · ${p.pos} · ${p.age} años</div>
-    <div class="pd-stats">
-      <span>OVR: <strong style="color:var(--neon)">${p.ovr}</strong></span>
-      <span>Goles: ${p.goals||0}</span>
-      <span>Moral: ${p.mood}</span>
-      <span>Contrato: ${p.contractYears} años</span>
-      <span>Valor: ${fmtMoney(p.value)}</span>
-    </div>
-    <div class="pd-actions">
-      <button class="btn tiny" onclick="trainPlayer(${idx})">🎓 Entrenar (+1 OVR, 15K€)</button>
-      <button class="btn tiny" onclick="talkPlayer(${idx})">💬 Hablar (+5 moral)</button>
-      <button class="btn tiny" onclick="renewPlayer(${idx})">📄 Renovar (+2 años, 20K€)</button>
-      <button class="btn tiny ghost" onclick="sellPlayer(${idx})">💰 Vender</button>
-      <button class="btn tiny ghost" onclick="loanPlayer(${idx})">↩️ Ceder</button>
-      <button class="btn tiny danger" onclick="closePlayerDetail()">Cerrar</button>
+  document.querySelectorAll('.player-modal-backdrop').forEach(el=>el.remove());
+  const moodIcon = p.mood>=70?'😊':p.mood>=40?'😐':'😞';
+  const backdrop = document.createElement('div');
+  backdrop.className = 'player-modal-backdrop';
+  backdrop.innerHTML = `
+    <div class="player-modal">
+      <div class="pm-head">
+        <div class="pm-name">${p.name}</div>
+        <button class="pm-close" onclick="closePlayerDetail()">✕</button>
+      </div>
+      <div class="pm-stats">
+        <div class="pm-stat"><span>Posición</span><strong>${p.pos}</strong></div>
+        <div class="pm-stat"><span>Edad</span><strong>${p.age}</strong></div>
+        <div class="pm-stat"><span>OVR</span><strong style="color:var(--neon)">${p.ovr}</strong></div>
+        <div class="pm-stat"><span>Goles</span><strong>${p.goals||0}</strong></div>
+        <div class="pm-stat"><span>Moral</span><strong>${moodIcon} ${p.mood}</strong></div>
+        <div class="pm-stat"><span>Contrato</span><strong>${p.contractYears} años</strong></div>
+      </div>
+      <div class="pm-actions">
+        <button class="btn tiny" onclick="trainPlayer(${idx})">🎓 Entrenar (+1 OVR, 15K€)</button>
+        <button class="btn tiny" onclick="talkPlayer(${idx})">💬 Hablar (+5 moral)</button>
+        <button class="btn tiny" onclick="renewPlayer(${idx})">📄 Renovar (+2 años, 20K€)</button>
+        <button class="btn tiny ghost" onclick="sellPlayer(${idx})">💰 Vender (${fmtMoney(Math.round(p.value*0.8))})</button>
+        <button class="btn tiny ghost" onclick="loanPlayer(${idx})">↩️ Ceder</button>
+      </div>
     </div>`;
-  document.querySelectorAll('.player-detail').forEach(el=>el.remove());
-  el.querySelector('.card').appendChild(detail);
+  backdrop.addEventListener('click', (e)=>{ if(e.target===backdrop) closePlayerDetail(); });
+  document.body.appendChild(backdrop);
 }
 function closePlayerDetail(){
-  document.querySelectorAll('.player-detail').forEach(el=>el.remove());
+  document.querySelectorAll('.player-modal-backdrop').forEach(el=>el.remove());
 }
 function trainPlayer(idx){
-  const p = game.squad[idx];
-  if(!p) return;
+  const p = game.squad[idx]; if(!p) return;
   if(game.clubBudget < 15000){ notify('Sin presupuesto','error'); return; }
   if(p.ovr >= 99){ notify('Ya está en el máximo','warn'); return; }
   game.clubBudget -= 15000;
   p.ovr = clamp(p.ovr + 1, 25, 99);
+  p.value = getPlayerValue(p.ovr, p.age);
   addLog(`🎓 ${p.name} entrenado: OVR ${p.ovr}`);
   notify(`🎓 ${p.name} +1 OVR`,'success');
   renderCareer();
+  setTimeout(()=>openPlayerModal(idx), 50);
 }
 function talkPlayer(idx){
-  const p = game.squad[idx];
-  if(!p) return;
+  const p = game.squad[idx]; if(!p) return;
   p.mood = clamp(p.mood + 5, 0, 100);
   addLog(`💬 Hablaste con ${p.name}: +5 moral`);
   notify(`💬 ${p.name} +5 moral`,'success');
   renderCareer();
+  setTimeout(()=>openPlayerModal(idx), 50);
 }
 function renewPlayer(idx){
-  const p = game.squad[idx];
-  if(!p) return;
+  const p = game.squad[idx]; if(!p) return;
   if(game.clubBudget < 20000){ notify('Sin presupuesto','error'); return; }
   game.clubBudget -= 20000;
   p.contractYears += 2;
   addLog(`📄 Renovaste a ${p.name}: +2 años`);
   notify(`📄 ${p.name} renovado`,'success');
   renderCareer();
+  setTimeout(()=>openPlayerModal(idx), 50);
 }
 function sellPlayer(idx){
-  const p = game.squad[idx];
-  if(!p) return;
+  const p = game.squad[idx]; if(!p) return;
   if(game.squad.length <= 11){ notify('No puedes vender, plantilla muy corta','warn'); return; }
   const price = Math.round(p.value * 0.8);
   game.clubBudget += price;
   game.squad.splice(idx,1);
   addLog(`💰 Vendiste a ${p.name} por ${fmtMoney(price)}`);
   notify(`💰 +${fmtMoney(price)}`,'money');
+  closePlayerDetail();
   renderCareer();
 }
 function loanPlayer(idx){
-  const p = game.squad[idx];
-  if(!p) return;
+  const p = game.squad[idx]; if(!p) return;
   if(game.squad.length <= 11){ notify('No puedes ceder, plantilla muy corta','warn'); return; }
   game.squad.splice(idx,1);
   addLog(`↩️ Cediste a ${p.name} (volverá la próxima temporada)`);
   notify(`↩️ ${p.name} cedido`,'success');
+  closePlayerDetail();
   renderCareer();
 }
 function promoteYouth(i){
   const y = game.youthProspects[i];
   if(!y) return;
   if(game.squad.length >= 23){ notify('Plantilla llena (23)','warn'); return; }
-  game.squad.push({ name:y.name, pos:y.pos, age:y.age, ovr:y.ovr, goals:0, assists:0, injured:0, injuryType:null, suspended:0, mood:80, contractYears:3, value:y.ovr*y.ovr*100 });
+  game.squad.push({ name:y.name, pos:y.pos, age:y.age, ovr:y.ovr, goals:0, assists:0, injured:0, injuryType:null, suspended:0, mood:80, contractYears:3, value:getPlayerValue(y.ovr, y.age) });
   game.youthProspects.splice(i,1);
   addLog(`🌱 Promocionado juvenil ${y.name}`);
   notify(`🌱 ${y.name} promocionado`,'success');

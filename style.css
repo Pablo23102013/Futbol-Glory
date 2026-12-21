@@ -1,5 +1,5 @@
 /* =========================================================
-   FÚTBOL GLORY v6 - Estilos
+   FÚTBOL GLORY v7 - Estilos
    ========================================================= */
 
 *{margin:0;padding:0;box-sizing:border-box}
@@ -44,7 +44,8 @@ header{
 }
 .logo{font-weight:900;font-size:1.3rem;letter-spacing:-.5px;
   background:linear-gradient(90deg,var(--neon),#00ccff);
-  -webkit-background-clip:text;background-clip:text;color:transparent;}
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  display:flex;align-items:baseline;gap:6px;}
 .header-stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .hstat{
   background:var(--card2);border:1px solid var(--border);border-radius:10px;
@@ -96,6 +97,11 @@ header{
 .muted{color:var(--muted);font-size:.85rem}
 
 .hero{text-align:center;padding:60px 20px 40px;animation:fadeIn .6s}
+.hero .version-badge{
+  display:inline-block;background:rgba(0,255,136,.1);border:1px solid var(--neon);
+  color:var(--neon);border-radius:20px;padding:4px 14px;font-size:.7rem;
+  font-weight:800;letter-spacing:.5px;margin-bottom:16px;text-transform:uppercase;
+}
 .hero h1{
   font-size:clamp(2.5rem,8vw,4.5rem);font-weight:900;letter-spacing:-2px;
   background:linear-gradient(135deg,var(--neon),#00ccff);
@@ -479,7 +485,6 @@ td.team{text-align:left;font-weight:700}
 .cup-match .cteams{font-weight:700}
 .cup-match .cscore{font-weight:900;color:var(--neon)}
 
-/* NUEVO v6: Europa */
 .europe-group{
   background:var(--card2);border:1px solid var(--border);border-radius:10px;
   padding:12px;margin-bottom:12px;
@@ -492,10 +497,7 @@ td.team{text-align:left;font-weight:700}
 .europe-team:last-child{border-bottom:none}
 .europe-team.player{color:var(--neon);font-weight:800}
 
-/* NUEVO v6: Eventos en cola */
-.event-queue{
-  display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;
-}
+.event-queue{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .event-chip{
   background:var(--card2);border:1px solid var(--orange);border-radius:8px;
   padding:6px 12px;font-size:.7rem;font-weight:700;color:var(--orange);
@@ -504,7 +506,6 @@ td.team{text-align:left;font-weight:700}
 .event-chip:hover{background:rgba(255,136,0,.1)}
 .event-chip.critical{border-color:var(--red);color:var(--red)}
 
-/* NUEVO v6: Resumen de jornada */
 .jornada-summary{
   background:linear-gradient(135deg,var(--card),var(--card2));
   border:1px solid var(--neon);border-radius:12px;padding:14px;margin-bottom:16px;
@@ -519,24 +520,18 @@ td.team{text-align:left;font-weight:700}
 .jornada-summary .jrow .jvalue.bad{color:var(--red)}
 .jornada-summary .jrow .jvalue.money{color:var(--yellow)}
 
-/* NUEVO v6: Ayuda de atributos */
 .attr-help{
   background:var(--card2);border:1px dashed var(--border);border-radius:10px;
   padding:10px 14px;margin-top:8px;font-size:.75rem;color:var(--muted);line-height:1.5;
 }
 .attr-help strong{color:var(--neon)}
 
-/* NUEVO v6: Ayuda de liga */
-.league-selector{
-  display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;
-}
+.league-selector{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .league-selector label{font-size:.8rem;color:var(--muted);font-weight:600}
 .league-selector select{
   background:var(--card2);border:1px solid var(--border);border-radius:8px;
   padding:8px 12px;color:var(--text);font-family:inherit;font-size:.8rem;
 }
-
-/* NUEVO v6: Tabla resaltada si es tu liga */
 .league-current{
   border:2px solid var(--yellow)!important;
   box-shadow:0 0 20px rgba(255,170,0,.25);
@@ -544,7 +539,6 @@ td.team{text-align:left;font-weight:700}
 }
 .league-current .league-title{color:var(--yellow)!important}
 
-/* NUEVO v6: Rumores */
 .rumor-card{
   background:linear-gradient(135deg,rgba(170,68,255,.12),rgba(68,136,255,.06));
   border:1px solid var(--purple);border-radius:12px;padding:14px;margin-bottom:16px;
@@ -553,11 +547,7 @@ td.team{text-align:left;font-weight:700}
 .rumor-card .rtitle{font-weight:900;color:var(--purple);margin-bottom:6px;font-size:.85rem;text-transform:uppercase}
 .rumor-card .rtext{line-height:1.5;margin-bottom:10px}
 
-/* NUEVO v6: Logros visibles */
-.achievement-preview{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;
-  margin-top:8px;
-}
+.achievement-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:8px}
 .ach-prev-item{
   background:var(--card2);border:1px solid var(--border);border-radius:8px;
   padding:8px 10px;font-size:.7rem;display:flex;align-items:center;gap:8px;
@@ -565,7 +555,6 @@ td.team{text-align:left;font-weight:700}
 .ach-prev-item .ico{font-size:1.2rem}
 .ach-prev-item .info{flex:1;line-height:1.3}
 
-/* NUEVO v6: Elecciones con campaña */
 .election-card{
   background:linear-gradient(135deg,rgba(68,136,255,.12),rgba(170,68,255,.06));
   border:2px solid var(--blue);border-radius:12px;padding:20px;margin-bottom:16px;
@@ -574,14 +563,12 @@ td.team{text-align:left;font-weight:700}
 .election-card .etitle{font-weight:900;color:var(--blue);margin-bottom:8px;text-align:center;font-size:1.05rem}
 .election-card .edesc{font-size:.85rem;color:var(--muted);text-align:center;margin-bottom:16px;line-height:1.5}
 
-/* NUEVO v6: Jugador contrato */
 .contract-badge{
   display:inline-block;background:var(--card2);border-radius:6px;
   padding:2px 6px;font-size:.65rem;color:var(--muted);margin-left:6px;
 }
 .contract-badge.expiring{color:var(--orange);border:1px solid var(--orange)}
 
-/* NUEVO v6: Historial de liga */
 .history-league{
   background:var(--card2);border:1px solid var(--border);border-radius:10px;
   padding:12px;margin-bottom:8px;font-size:.8rem;
@@ -590,19 +577,125 @@ td.team{text-align:left;font-weight:700}
 .history-league .hl-row{display:flex;justify-content:space-between;padding:2px 0;color:var(--muted)}
 .history-league .hl-row .hl-champ{color:var(--yellow);font-weight:700}
 
-/* NUEVO v6: Ayuda modal */
-.help-tab{
-  background:var(--card2);border:1px solid var(--border);border-radius:10px;
-  padding:14px;margin-bottom:12px;
-}
+.help-tab{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px}
 .help-tab h3{color:var(--neon);margin-bottom:8px;font-size:.9rem}
 .help-tab p{font-size:.8rem;color:var(--muted);line-height:1.6;margin-bottom:6px}
 .help-tab strong{color:var(--text)}
 
-#notifications{
-  position:fixed;top:16px;right:16px;z-index:1000;
-  display:flex;flex-direction:column;gap:8px;pointer-events:none;
+/* ===== CARTAS DE DECISIÓN ===== */
+.decision-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
+.decision-card{
+  background:linear-gradient(135deg,var(--card2),var(--card));
+  border:2px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;
+  transition:all .25s ease;position:relative;overflow:hidden;display:flex;flex-direction:column;
+  gap:8px;min-height:180px;
 }
+.decision-card:hover{border-color:var(--neon);transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,255,136,.18)}
+.decision-card.danger:hover{border-color:var(--red);box-shadow:0 12px 28px rgba(255,68,68,.18)}
+.decision-card .dc-ico{font-size:2.2rem;line-height:1}
+.decision-card .dc-name{font-weight:900;font-size:.95rem;color:var(--text)}
+.decision-card .dc-desc{font-size:.72rem;color:var(--muted);line-height:1.45;flex:1}
+.decision-card .dc-effects{display:flex;flex-direction:column;gap:3px;font-size:.72rem;font-weight:700}
+.decision-card .dc-effects .good{color:var(--neon)}
+.decision-card .dc-effects .bad{color:var(--red)}
+.decision-card .dc-effects .neutral{color:var(--muted)}
+.decision-card .dc-effects .hidden-cost{color:var(--orange);font-style:italic;font-size:.68rem}
+.decision-card .dc-risk{
+  display:inline-block;background:rgba(255,136,0,.18);color:var(--orange);
+  border-radius:6px;padding:3px 8px;font-size:.66rem;font-weight:800;margin-top:4px;align-self:flex-start;
+}
+.decision-card .dc-risk.low{background:rgba(0,255,136,.15);color:var(--neon)}
+.decision-card .dc-risk.high{background:rgba(255,68,68,.18);color:var(--red)}
+.decision-card .dc-success{
+  position:absolute;top:10px;right:10px;background:var(--neon);color:#000;
+  border-radius:6px;padding:2px 7px;font-size:.68rem;font-weight:900;
+}
+.decision-card.disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.decision-card.result-win{border-color:var(--neon);background:linear-gradient(135deg,rgba(0,255,136,.15),var(--card))}
+.decision-card.result-lose{border-color:var(--red);background:linear-gradient(135deg,rgba(255,68,68,.15),var(--card))}
+
+.decision-result{
+  background:var(--card2);border:1px solid var(--border);border-radius:10px;
+  padding:14px;margin-top:12px;font-size:.85rem;line-height:1.5;animation:pop .4s ease;
+}
+.decision-result.win{border-color:var(--neon)}
+.decision-result.lose{border-color:var(--red)}
+.decision-result .dr-title{font-weight:900;margin-bottom:6px;color:var(--neon)}
+.decision-result.lose .dr-title{color:var(--red)}
+
+.consequences-banner{
+  background:linear-gradient(135deg,rgba(255,136,0,.12),rgba(255,170,0,.06));
+  border:1px solid var(--orange);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.78rem;
+}
+.consequences-banner .cb-title{font-weight:800;color:var(--orange);font-size:.72rem;text-transform:uppercase;margin-bottom:4px}
+.consequences-banner .cb-item{padding:2px 0;color:var(--muted)}
+.consequences-banner .cb-item strong{color:var(--text)}
+
+.midseason-event{
+  background:linear-gradient(135deg,rgba(170,68,255,.12),rgba(68,136,255,.06));
+  border:2px solid var(--purple);border-radius:14px;padding:18px;margin-bottom:16px;animation:pop .5s ease;
+}
+.midseason-event .me-title{font-weight:900;color:var(--purple);font-size:.95rem;margin-bottom:6px;text-transform:uppercase}
+.midseason-event .me-desc{font-size:.82rem;color:var(--muted);line-height:1.5;margin-bottom:12px}
+
+/* ===== TÁCTICA VISUAL ===== */
+.tactics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:8px}
+.tactic-card{
+  background:var(--card2);border:2px solid var(--border);border-radius:12px;
+  padding:14px 10px;cursor:pointer;text-align:center;transition:all .2s ease;position:relative;overflow:hidden;
+}
+.tactic-card:hover{border-color:#555;transform:translateY(-3px)}
+.tactic-card.selected{border-color:var(--neon);background:rgba(0,255,136,.1);box-shadow:0 0 18px rgba(0,255,136,.25)}
+.tactic-card.selected::after{content:'✓';position:absolute;top:6px;right:8px;color:var(--neon);font-weight:900;font-size:.8rem}
+.tactic-pitch{font-family:monospace;font-size:.7rem;line-height:1.4;color:var(--neon);margin-bottom:8px;letter-spacing:2px}
+.tactic-name{font-weight:800;font-size:.85rem;margin-bottom:4px}
+.tactic-stats{display:flex;justify-content:center;gap:8px;font-size:.68rem;font-weight:700}
+.tactic-stats .atk{color:var(--orange)}
+.tactic-stats .def{color:var(--blue)}
+.style-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.style-pill{flex:1;min-width:100px;background:var(--card2);border:2px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:center;transition:all .2s}
+.style-pill:hover{border-color:#555}
+.style-pill.selected{border-color:var(--neon);background:rgba(0,255,136,.1)}
+.style-pill .sp-name{font-weight:800;font-size:.8rem}
+.style-pill .sp-desc{font-size:.65rem;color:var(--muted);margin-top:2px}
+
+/* ===== ELECCIONES ===== */
+.election-panel{background:linear-gradient(135deg,rgba(68,136,255,.12),rgba(170,68,255,.08));border:2px solid var(--blue);border-radius:14px;padding:20px;margin-bottom:16px}
+.election-bars{display:grid;gap:12px;margin:14px 0}
+.election-bar-row .eb-head{display:flex;justify-content:space-between;font-size:.8rem;font-weight:700;margin-bottom:4px}
+.election-bar-row .eb-track{height:16px;background:var(--card2);border-radius:8px;overflow:hidden;display:flex}
+.election-bar-row .eb-you{background:var(--neon);transition:width .5s}
+.election-bar-row .eb-rival{background:var(--red);transition:width .5s}
+.campaign-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.campaign-card{background:var(--card2);border:2px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;transition:all .2s;text-align:center}
+.campaign-card:hover{border-color:var(--blue);transform:translateY(-2px)}
+.campaign-card .cc-ico{font-size:1.4rem}
+.campaign-card .cc-name{font-weight:800;font-size:.8rem;margin:4px 0}
+.campaign-card .cc-cost{font-size:.7rem;color:var(--yellow);font-weight:700}
+.campaign-card .cc-votes{font-size:.68rem;color:var(--neon);margin-top:2px}
+
+/* ===== MODAL JUGADOR ===== */
+.player-modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);
+  z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn .2s ease;
+}
+.player-modal{
+  background:var(--card);border:2px solid var(--neon);border-radius:14px;
+  max-width:440px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,255,136,.15);animation:pop .25s ease;
+}
+.player-modal .pm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.player-modal .pm-name{font-size:1.1rem;font-weight:900;color:var(--neon)}
+.player-modal .pm-close{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:800}
+.player-modal .pm-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.player-modal .pm-stat{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:.78rem;display:flex;justify-content:space-between}
+.player-modal .pm-actions{display:grid;gap:6px}
+.squad-sort-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.sort-btn{background:var(--card2);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 12px;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .2s}
+.sort-btn:hover{color:var(--text)}
+.sort-btn.active{background:var(--neon);color:#000;border-color:var(--neon)}
+
+/* ===== NOTIFICACIONES ===== */
+#notifications{position:fixed;top:16px;right:16px;z-index:1000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .notif{
   background:var(--card2);border:1px solid var(--neon);border-radius:10px;
   padding:12px 16px;font-size:.8rem;font-weight:600;max-width:320px;

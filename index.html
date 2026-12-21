@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fútbol Glory</title>
+<title>Fútbol Glory v7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 <div id="notifications"></div>
 
 <header id="mainHeader" style="display:none">
-  <div class="logo">⚽ FÚTBOL GLORY</div>
+  <div class="logo">⚽ FÚTBOL GLORY <span style="font-size:.7rem;color:var(--muted);font-weight:600">v7</span></div>
   <div class="header-stats">
     <div class="hstat ovr"><span class="lbl">OVR</span><span class="val" id="hOvr">15</span></div>
     <div class="hstat"><span class="lbl">Temp</span><span class="val" id="hSeason">1</span></div>
@@ -29,13 +29,14 @@
   <!-- HOME -->
   <div class="screen active" id="screen-home">
     <div class="hero">
+      <div class="version-badge">v7 · Temporada 2026/27</div>
       <h1>FÚTBOL GLORY</h1>
       <p class="sub">De don nadie a leyenda. Construye tu carrera como entrenador.</p>
       <button class="btn" id="btnContinue" style="display:none;margin-bottom:12px" onclick="continueCareer()">▶ CONTINUAR CARRERA</button>
       <button class="btn" onclick="showScreen('create')">INICIAR NUEVA CARRERA</button>
       <button class="btn ghost" style="margin-top:8px;display:none" id="btnDelete" onclick="deleteCareer()">BORRAR PARTIDA</button>
       <div class="mechanics">
-        <div class="mech"><div class="ico">🏟️</div><h4>6 Ligas + Amistar</h4><p>Desde 1ª Autonómica hasta 1ª División.</p></div>
+        <div class="mech"><div class="ico">🏟️</div><h4>5 Ligas + Amistar</h4><p>Desde 3ª RFEF hasta 1ª División.</p></div>
         <div class="mech"><div class="ico">📈</div><h4>Bolsa de clubes</h4><p>Compra acciones de cualquier club. Con 51% eres presidente.</p></div>
         <div class="mech"><div class="ico">👑</div><h4>Gestión presidencial</h4><p>Estadio, patrocinadores, empleados, presupuesto.</p></div>
         <div class="mech"><div class="ico">🏆</div><h4>Copa, Europa y logros</h4><p>Competiciones, achievements con recompensas únicas.</p></div>
@@ -128,6 +129,25 @@
   </div>
 </div>
 
-<script src="script.js"></script>
+<!-- 19 archivos JS en orden -->
+<script src="js/01-data.js"></script>
+<script src="js/02-utils.js"></script>
+<script src="js/03-leagues.js"></script>
+<script src="js/04-coach.js"></script>
+<script src="js/05-squad.js"></script>
+<script src="js/06-offers.js"></script>
+<script src="js/07-objectives.js"></script>
+<script src="js/08-competitions.js"></script>
+<script src="js/09-match.js"></script>
+<script src="js/10-decisions.js"></script>
+<script src="js/11-events.js"></script>
+<script src="js/12-render-core.js"></script>
+<script src="js/13-render-club.js"></script>
+<script src="js/14-render-squad.js"></script>
+<script src="js/15-render-vida.js"></script>
+<script src="js/16-render-bourse.js"></script>
+<script src="js/17-render-league.js"></script>
+<script src="js/18-render-misc.js"></script>
+<script src="js/19-init.js"></script>
 </body>
 </html>
