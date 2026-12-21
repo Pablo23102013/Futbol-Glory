@@ -22,8 +22,8 @@
     "name": "Amistar Nivel 3 · Infantil",
     "clubs": [
       "CD Infantil A","UD Infantil B","CF Infantil C","SD Infantil D",
-      "AD Infantil E","Racing Infantil A","Atlético Infantil B","Deportivo Infantil C",
-      "Sporting Infantil D","Cultural Infantil E"
+      "AD Infantil E","Racing Infantil A","Atlético Infantil B",
+      "Deportivo Infantil C","Sporting Infantil D","Cultural Infantil E"
     ]
   },
   {
@@ -37,11 +37,114 @@
   },
   {
     "id": 5,
-    "name": "Amistar Nivel 5 · Juvenil",
+    "name": "Amistar Nivel 5 · División de Honor Juvenil 2026/27",
+    "groups": [
+      {
+        "name": "Grupo 1",
+        "clubs": [
+          "RC Celta de Vigo","RC Deportivo de La Coruña","Real Racing Club",
+          "SD Solares-Medio Cudeyo","Real Oviedo SAD \"A\"","Real Sporting de Gijón \"A\"",
+          "Club Bansander","Ural Español CF","SD Compostela","Victoria CF","TSK Roces",
+          "Real Avilés CF","ED Valmiñor Nigrán","CD Lugo",
+          "RS Gimnástica de Torrelavega","CD Marina Sport"
+        ]
+      },
+      {
+        "name": "Grupo 2",
+        "clubs": [
+          "Athletic Club","Real Valladolid CF SAD","SD Eibar SAD","Deportivo Alavés SAD",
+          "Real Sociedad de Fútbol SAD","Antiguoko Kirol Elkartea",
+          "CD Escuela de Fútbol de Mareo","Danok Bat Club de Fica","UD Logroñés",
+          "Arratia CD","CD Betoño","SD Leioa","Cultural y Dpva. Leonesa",
+          "SD Indautxu","CD Unionistas Salamanca CF","Santutxu FC"
+        ]
+      },
+      {
+        "name": "Grupo 3",
+        "clubs": [
+          "FC Barcelona","RCD Espanyol de Barcelona SAD","CF Damm",
+          "Real Zaragoza SAD","Gimnàstic Manresa","CF Badalona",
+          "Club Atlético Osasuna \"A\"","Sant Andreu UE","Girona FC SAD",
+          "Racing Club Zaragoza","CD Oberena","CD Valle de Aranguren",
+          "At. Monzón Fútbol Base","CE Sabadell FC","Huesca SD","UD Montecarlo"
+        ]
+      },
+      {
+        "name": "Grupo 4",
+        "clubs": [
+          "Real Betis Balompié SAD","Granada CF SAD","Sevilla FC SAD","Calavera CF",
+          "UD Almería SAD","Cádiz CF SAD","Málaga CF SAD","San Félix CD",
+          "Sporting Atlético (Ceuta)","Arenas de Armilla Cult. y Deporte CF",
+          "CF Alhendín Balompié","Marbella FC","Tomares UD","CD Mosquito",
+          "Atlético Melilla","Atlético Zabal","Córdoba CF","UD Utrera"
+        ]
+      },
+      {
+        "name": "Grupo 5",
+        "clubs": [
+          "Club Atlético de Madrid SAD","Real Madrid CF","CD Leganés SAD",
+          "Rayo Vallecano de Madrid SAD","AD Mérida","Albacete Balompié SAD",
+          "CD Rayo Majadahonda","CF Talavera de la Reina","CD Toledo","Getafe CF SAD",
+          "AD Sporting Hortaleza","AD Alcorcón","AD Unión Adarve","Las Rozas CF",
+          "Rayo Ciudad Alcobendas CF","CF Trival Valderas Alcorcón"
+        ]
+      },
+      {
+        "name": "Grupo 6",
+        "clubs": [
+          "UD Las Palmas SAD","CD Tenerife SAD","Arucas CF \"A\"","UD Las Zocas",
+          "CF Unión Viera","At. Barranco Hondo Chajoigo (TF)","AD Huracán",
+          "CEF Puertos de Las Palmas (LP)","CD Sobradillo","CD 35600",
+          "UD Longuera Toscal (TF)","CF Acodetti (LP)","CD Herbania","SD San José",
+          "CD Unión Sur Yaiza-Montaña La Cinta (LP)","CD Mensajero (TF)"
+        ]
+      },
+      {
+        "name": "Grupo 7",
+        "clubs": [
+          "Valencia CF SAD","Levante UD SAD","Villarreal CF SAD","CD Roda \"A\"",
+          "Kelme CF","RCD Mallorca SAD","Torrent CF","Murcia Promises CF",
+          "Real Murcia CF SAD","Elche CF SAD","Patacona CF","Penya Arrabal",
+          "CD San Francisco","UCAM Universidad Católica de Murcia",
+          "FC Cartagena","CD Castellón"
+        ]
+      }
+    ],
     "clubs": [
-      "CD Juvenil Norte","UD Juvenil Sur","CF Juvenil Este","SD Juvenil Oeste",
-      "AD Juvenil Centro","Racing Juvenil","Atlético Juvenil","Deportivo Juvenil",
-      "Sporting Juvenil","Cultural Juvenil"
+      "RC Celta de Vigo","RC Deportivo de La Coruña","Real Racing Club",
+      "SD Solares-Medio Cudeyo","Real Oviedo SAD \"A\"","Real Sporting de Gijón \"A\"",
+      "Club Bansander","Ural Español CF","SD Compostela","Victoria CF","TSK Roces",
+      "Real Avilés CF","ED Valmiñor Nigrán","CD Lugo",
+      "RS Gimnástica de Torrelavega","CD Marina Sport","Athletic Club",
+      "Real Valladolid CF SAD","SD Eibar SAD","Deportivo Alavés SAD",
+      "Real Sociedad de Fútbol SAD","Antiguoko Kirol Elkartea",
+      "CD Escuela de Fútbol de Mareo","Danok Bat Club de Fica","UD Logroñés",
+      "Arratia CD","CD Betoño","SD Leioa","Cultural y Dpva. Leonesa","SD Indautxu",
+      "CD Unionistas Salamanca CF","Santutxu FC","FC Barcelona",
+      "RCD Espanyol de Barcelona SAD","CF Damm","Real Zaragoza SAD",
+      "Gimnàstic Manresa","CF Badalona","Club Atlético Osasuna \"A\"",
+      "Sant Andreu UE","Girona FC SAD","Racing Club Zaragoza","CD Oberena",
+      "CD Valle de Aranguren","At. Monzón Fútbol Base","CE Sabadell FC",
+      "Huesca SD","UD Montecarlo","Real Betis Balompié SAD","Granada CF SAD",
+      "Sevilla FC SAD","Calavera CF","UD Almería SAD","Cádiz CF SAD",
+      "Málaga CF SAD","San Félix CD","Sporting Atlético (Ceuta)",
+      "Arenas de Armilla Cult. y Deporte CF","CF Alhendín Balompié","Marbella FC",
+      "Tomares UD","CD Mosquito","Atlético Melilla","Atlético Zabal","Córdoba CF",
+      "UD Utrera","Club Atlético de Madrid SAD","Real Madrid CF","CD Leganés SAD",
+      "Rayo Vallecano de Madrid SAD","AD Mérida","Albacete Balompié SAD",
+      "CD Rayo Majadahonda","CF Talavera de la Reina","CD Toledo","Getafe CF SAD",
+      "AD Sporting Hortaleza","AD Alcorcón","AD Unión Adarve","Las Rozas CF",
+      "Rayo Ciudad Alcobendas CF","CF Trival Valderas Alcorcón",
+      "UD Las Palmas SAD","CD Tenerife SAD","Arucas CF \"A\"","UD Las Zocas",
+      "CF Unión Viera","At. Barranco Hondo Chajoigo (TF)","AD Huracán",
+      "CEF Puertos de Las Palmas (LP)","CD Sobradillo","CD 35600",
+      "UD Longuera Toscal (TF)","CF Acodetti (LP)","CD Herbania","SD San José",
+      "CD Unión Sur Yaiza-Montaña La Cinta (LP)","CD Mensajero (TF)",
+      "Valencia CF SAD","Levante UD SAD","Villarreal CF SAD","CD Roda \"A\"",
+      "Kelme CF","RCD Mallorca SAD","Torrent CF","Murcia Promises CF",
+      "Real Murcia CF SAD","Elche CF SAD","Patacona CF","Penya Arrabal",
+      "CD San Francisco","UCAM Universidad Católica de Murcia",
+      "FC Cartagena","CD Castellón"
     ]
   }
 ]

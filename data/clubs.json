@@ -1,92 +1,263 @@
 {
+  "season": "2026/27",
+  "source": "BeSoccer (listados consultados el 18-12-2026)",
   "leagues": [
     {
       "id": 1,
-      "name": "1ª Autonómica",
-      "groups": ["Grupo Norte","Grupo Sur","Grupo Este","Grupo Oeste","Grupo Centro"],
+      "name": "1ª División",
+      "level": 5,
+      "groups": ["Liga"],
       "clubs": [
-        "CD Norte","UD Sur","CF Este","SD Oeste","AD Centro",
-        "Racing Norte","Atlético Sur","Deportivo Este","Sporting Oeste","Cultural Centro",
-        "Real Norte","Unión Sur","CF Este B","SD Oeste B","AD Centro B",
-        "CD Norte B","UD Sur B","CF Este C"
+        "Athletic Club","Atlético de Madrid","Celta","Deportivo Alavés","Elche","Espanyol",
+        "FC Barcelona","Getafe","Levante","Málaga","Osasuna","Racing","Rayo Vallecano",
+        "RC Deportivo","Real Betis","Real Madrid","Real Sociedad","Sevilla","Valencia","Villarreal"
       ]
     },
     {
       "id": 2,
-      "name": "3ª RFEF",
-      "groups": ["Grupo 1","Grupo 2","Grupo 3","Grupo 4","Grupo 5","Grupo 6","Grupo 7","Grupo 8","Grupo 9","Grupo 10"],
+      "name": "2ª División",
+      "level": 4,
+      "groups": ["Liga"],
       "clubs": [
-        "CD Arosa","UD Somozas","CF Noia","SD Sarriana","AD Alondras","CD Choco",
-        "UD Ourense","CF Ribadumia","SD Compostela","CD Estradense","UD Paiosaco",
-        "CF Fisterra","SD Foz","CD Lugo B","UD Vilalbés","CF Viveiro","SD Negreira","CD Baio"
+        "CD Castellón","Almería","Granada","Girona FC","RCD Mallorca","Burgos CF","Eibar",
+        "Córdoba CF","UD Las Palmas","Real Valladolid","Real Oviedo","Real Sporting","Tenerife",
+        "CE Sabadell","Eldense","FC Andorra","Leganés","Albacete","Celta Fortuna",
+        "Real Sociedad B","Cádiz","AD Ceuta FC"
       ]
     },
     {
       "id": 3,
-      "name": "2ª RFEF",
-      "groups": ["Grupo 1","Grupo 2","Grupo 3","Grupo 4","Grupo 5"],
+      "name": "1ª RFEF",
+      "level": 3,
+      "groups": ["Grupo 1","Grupo 2"],
       "clubs": [
-        "RCD Celta B","Real Valladolid B","CD Lugo","UD Ibiza","SD Ponferradina",
-        "Cultural Leonesa","CF Rayo Majadahonda","UD San Sebastián de los Reyes",
-        "AD Alcorcón","CD Badajoz","CF Talavera","UD Vecindario",
-        "CD Atlético Baleares","CF Intercity","CD Alcoyano","UD Alzira",
-        "CF La Nucía","UD San Fernando"
-      ]
+        "AD Mérida","Arenas de Getxo","Barakaldo","Bilbao Athletic","CD Coria","CD Extremadura",
+        "CD Lugo","CP Cacereño","Cultural Leonesa","Deportivo Fabril","Mirandés","Ponferradina",
+        "Pontevedra","Racing Ferrol","Real Avilés Industrial","Real Unión Club","UD Logroñés",
+        "UD Ourense","Unionistas CF","Zamora CF","Alcorcón","Algeciras CF","Antequera CF",
+        "Atlético Madrileño","CD Teruel","CE Europa","FC Cartagena","Gimnàstic Tarragona",
+        "Huesca","Hércules","Juventud Torremolinos","RM Castilla","Rayo Majadahonda","Real Jaén",
+        "Real Murcia","Real Zaragoza","UD Ibiza","UE Sant Andreu","Villarreal B","Águilas FC"
+      ],
+      "teams_by_group": {
+        "Grupo 1": [
+          "AD Mérida","Arenas de Getxo","Barakaldo","Bilbao Athletic","CD Coria","CD Extremadura",
+          "CD Lugo","CP Cacereño","Cultural Leonesa","Deportivo Fabril","Mirandés","Ponferradina",
+          "Pontevedra","Racing Ferrol","Real Avilés Industrial","Real Unión Club","UD Logroñés",
+          "UD Ourense","Unionistas CF","Zamora CF"
+        ],
+        "Grupo 2": [
+          "Alcorcón","Algeciras CF","Antequera CF","Atlético Madrileño","CD Teruel","CE Europa",
+          "FC Cartagena","Gimnàstic Tarragona","Huesca","Hércules","Juventud Torremolinos",
+          "RM Castilla","Rayo Majadahonda","Real Jaén","Real Murcia","Real Zaragoza","UD Ibiza",
+          "UE Sant Andreu","Villarreal B","Águilas FC"
+        ]
+      }
     },
     {
       "id": 4,
-      "name": "1ª RFEF",
-      "groups": ["Grupo 1","Grupo 2"],
+      "name": "2ª RFEF",
+      "level": 2,
+      "groups": ["Grupo 1","Grupo 2","Grupo 3","Grupo 4","Grupo 5"],
       "clubs": [
-        "Racing de Ferrol","CD Castellón","UD Almería","CF Fuenlabrada",
-        "Real Murcia","UD Las Palmas B","CD Mirandés","SD Huesca",
-        "CD Eldense","CF Amorebieta","SD Eibar","Real Sociedad B",
-        "CD Leganés","UD Alcorcón","AD Ceuta","CF Deportivo La Coruña",
-        "Real Irún","SD Logroñés"
-      ]
+        "Arosa","Atl. Astorga","Bergantiños FC","CD Basconia","Coruxo FC","Deportivo Alavés B",
+        "Eibar B","Gimnástica Torrelavega","Marino de Luanco","Ourense CF","Portugalete",
+        "Rayo Cantabria","Real Oviedo Vetusta","SD Amorebieta","SD Compostela","SD Gernika",
+        "Sestao River","UD Llanera","Arnedo","Barbastro","Barça Atlètic","CD Ebro","CE Manresa",
+        "Calamocha","Espanyol B","Girona FC B","Náxara","Osasuna Promesas","Peña Sport",
+        "Reus FC Reddis","SD Logroñés","Terrassa FC","Tudelano","UD Logroñés B","UE Olot",
+        "Utebo","Alcoyano","Atlético Baleares","CD Castellón B","CD Cieza","CF Intercity",
+        "CF La Nucía","Deportiva Minera","Ilicitano","Lorca Deportiva","Orihuela CF",
+        "Penya Deportiva","Poblense","RCD Mallorca B","Real Murcia Imperial","UCAM Murcia",
+        "UD Castellonense","Valencia Mestalla","Yeclano Deportivo","At. Sanluqueño",
+        "Atlético Antoniano","Betis Deportivo","CD Badajoz","CD Don Benito","CD Estepona",
+        "CP Mijas Las Lagunas","Ciudad de Lucena","Club Atlético Central","Las Palmas At.",
+        "Linares Deportivo","Marbella FC","Recreativo","Salerm Puente Genil","Sevilla At.",
+        "Tamaraceite","Tenerife B","Xerez CD","Atlético Albacete","Atlético C",
+        "Atlético Tordesillas","CD Atlético Paso","CD Guadalajara","CDA Navalcarnero",
+        "CF Talavera","CS Puertollano","Getafe B","Gimnástica Segoviana","Numancia",
+        "RSD Alcalá","Real Madrid C","Real Valladolid Promesas","Real Ávila","Salamanca UDS",
+        "UB Conquense","UD Sanse"
+      ],
+      "teams_by_group": {
+        "Grupo 1": [
+          "Arosa","Atl. Astorga","Bergantiños FC","CD Basconia","Coruxo FC","Deportivo Alavés B",
+          "Eibar B","Gimnástica Torrelavega","Marino de Luanco","Ourense CF","Portugalete",
+          "Rayo Cantabria","Real Oviedo Vetusta","SD Amorebieta","SD Compostela","SD Gernika",
+          "Sestao River","UD Llanera"
+        ],
+        "Grupo 2": [
+          "Arnedo","Barbastro","Barça Atlètic","CD Ebro","CE Manresa","Calamocha","Espanyol B",
+          "Girona FC B","Náxara","Osasuna Promesas","Peña Sport","Reus FC Reddis","SD Logroñés",
+          "Terrassa FC","Tudelano","UD Logroñés B","UE Olot","Utebo"
+        ],
+        "Grupo 3": [
+          "Alcoyano","Atlético Baleares","CD Castellón B","CD Cieza","CF Intercity",
+          "CF La Nucía","Deportiva Minera","Ilicitano","Lorca Deportiva","Orihuela CF",
+          "Penya Deportiva","Poblense","RCD Mallorca B","Real Murcia Imperial","UCAM Murcia",
+          "UD Castellonense","Valencia Mestalla","Yeclano Deportivo"
+        ],
+        "Grupo 4": [
+          "At. Sanluqueño","Atlético Antoniano","Betis Deportivo","CD Badajoz","CD Don Benito",
+          "CD Estepona","CP Mijas Las Lagunas","Ciudad de Lucena","Club Atlético Central",
+          "Las Palmas At.","Linares Deportivo","Marbella FC","Recreativo","Salerm Puente Genil",
+          "Sevilla At.","Tamaraceite","Tenerife B","Xerez CD"
+        ],
+        "Grupo 5": [
+          "Atlético Albacete","Atlético C","Atlético Tordesillas","CD Atlético Paso",
+          "CD Guadalajara","CDA Navalcarnero","CF Talavera","CS Puertollano","Getafe B",
+          "Gimnástica Segoviana","Numancia","RSD Alcalá","Real Madrid C",
+          "Real Valladolid Promesas","Real Ávila","Salamanca UDS","UB Conquense","UD Sanse"
+        ]
+      }
     },
     {
       "id": 5,
-      "name": "2ª División",
-      "groups": ["Liga"],
+      "name": "3ª RFEF",
+      "level": 1,
+      "groups": [
+        "Grupo 1 - Galicia","Grupo 2 - Asturias","Grupo 3 - Cantabria","Grupo 4 - País Vasco",
+        "Grupo 5 - Cataluña","Grupo 6 - Comunidad Valenciana","Grupo 7 - Comunidad de Madrid",
+        "Grupo 8 - Castilla y León","Grupo 9 - Andalucía oriental y Melilla",
+        "Grupo 10 - Andalucía occidental y Ceuta","Grupo 11 - Islas Baleares",
+        "Grupo 12 - Islas Canarias","Grupo 13 - Región de Murcia","Grupo 14 - Extremadura",
+        "Grupo 15 - Navarra","Grupo 16 - La Rioja","Grupo 17 - Aragón",
+        "Grupo 18 - Castilla-La Mancha"
+      ],
       "clubs": [
-        "Real Zaragoza","Real Oviedo","Sporting de Gijón","Racing de Santander",
-        "UD Las Palmas","CD Tenerife","Real Huesca","CD Leganés",
-        "UD Almería","Real Valladolid","CD Mirandés","SD Eibar",
-        "FC Andorra","Real Burgos","CD Eldense","Real Amorebieta"
-      ]
-    },
-    {
-      "id": 6,
-      "name": "1ª División",
-      "groups": ["Liga"],
-      "clubs": [
-        "Real Madrid","FC Barcelona","Atlético de Madrid","Sevilla FC",
-        "Real Betis","Real Sociedad","Athletic Club","Villarreal CF",
-        "Valencia CF","Girona FC","CA Osasuna","Celta de Vigo",
-        "RCD Mallorca","UD Almería","Rayo Vallecano","Getafe CF",
-        "UD Las Palmas","Deportivo Alavés"
-      ]
+        "Alondras CF","Antela FC","Arenteiro","At. Arteixo","At. Coruña Montañeros","Barco",
+        "Boiro","CD Estradense","CD Lalín","Céltiga FC","Gran Peña","Pontevedra B","Portonovo",
+        "RC Villalbés","SD Sarriana","Silva SD","Somozas","Viveiro","Andés","Astur",
+        "Avilés Stadium","CD Colunga","CD Covadonga","CD Mosconia","CD Praviano","Caudal Deportivo",
+        "Club Siero","Condal","EI San Martín","Lealtad Villaviciosa","Llanes","L´Entregu CF",
+        "Sporting Atlético","UC Ceares","UD Gijón Industrial","UP Langreo","Atlético Albericia",
+        "Atlético Mineros","Barquereño","CD Bezana","CD Guarnizo","CD Laredo","CD Naval",
+        "CF Vimenor","Castro","Cayón","Revilla","SD Solares","SD Torina","Selaya","Sámano",
+        "Tropezón","UM Escobedo","Velarde CF","Amurrio","Aretxabaleta","Beasain KE",
+        "CD Aurrera Vitoria","CD Derio","CD Lagun Onak","Deportivo Alavés C","Eibar C","Leioa",
+        "Pasaia KE","Real Sociedad C","Real Unión Club B","SCD Durango","SD Erandio",
+        "San Ignacio","Santurtzi","Sodupe","Touring KE","Atlètic Lleida","Badalona",
+        "CE Europa B","CF Peralada","CF Pobla de Mafumet","CFJ Mollerussa","CP San Cristóbal",
+        "Cerdanyola FC","FE Grama","L´Escala","L´Hospitalet","Martinenc","Montañesa",
+        "San Juan At. Montcada","UE Cornellà","UE Tona","UE Vilassar de Mar",
+        "Vilanova i la Geltrú CF","AC Torrellano","At. Levante","At. Saguntino","Atzeneta",
+        "Buñol","CD Acero","CD Roda","CD Utiel","Crevillente Deportivo","Eldense B",
+        "Español de San Vicente","Hércules B","Ontinyent 1931","SC Torrevieja","Soneja",
+        "Torrent CF","UD Vall de Uxó","Villarreal C","AD Torrejón CF","CD Colonia Moscardó",
+        "CD Móstoles URJC","CF Pozuelo","CP Parla Escuela","Cala Pozuelo","Fuenlabrada",
+        "Galapagar","Las Rozas","Leganés B","México FC","Rayo C. Alcobendas","Rayo Vallecano B",
+        "Real Aranjuez CF","Siello FC","Trival Valderas","UD Sanse B","Unión Adarve",
+        "Arandina","Atl. Bembibre","Atl. Mansillés","Burgos CF B","CD Colegios Diocesanos",
+        "CD Villaralbo","Calasanz de Soria","Guijuelo","Júpiter Leonés","La Virgen del Camino",
+        "Mirandés B","Palencia CF","Palencia Cristo Atlético","SD Almazán","Salamanca UDS B",
+        "Turégano","UD Santa Marta","Unionistas Salamanca B","Almería B","Arenas de Armilla",
+        "At. Malagueño","At. Marbella Paraíso","Atletico Porcuna","CD Alhaurino","CD Cantoria",
+        "CF Motril","Churriana de la Vega","FC Marbellí","Huétor Vega","Mancha Real",
+        "Málaga Juniors","Recreativo Granada","UD Melilla","UD San Pedro","UD Torre Del Mar",
+        "UDC Torredonjimeno","AD Ceuta FC B","Atlético Onubense","Bollullos CF",
+        "CD Pozoblanco","Chiclana CF","Conil","Cádiz CF Mirandilla","Córdoba CF B",
+        "Dos Hermanas 1971","Egabrense","RB Linense","RC Portuense","Real Betis C",
+        "San Roque de Lepe","Sevilla C","UD Tomares","Utrera","Xerez Deportivo","Binissalem",
+        "CD Migjorn","CE Andratx","Cardassar","Constància","Inter Ibiza","Llosetense",
+        "Manacor","Mercadal","PE Sant Jordi","Platges de Calvià","SD Formentera","SD Ibiza",
+        "Santanyi","Sineu","UD Arenal","UE Alcudia","UE Porreres","CD Laguna",
+        "CD Mensajero","CD San Miguel","Estrella","Lanzarote","Llanos Aridane","Marino",
+        "Panadería Pulido","Playas de Sotavento","Real Unión Tenerife",
+        "SD Villaverde Norte","San Bartolomé CF","Tenerife C","UD Añaza","UD Las Palmas C",
+        "UD San Fernando","Union Sur Yaiza","Villa Santa Brígida","Aguilas FC B",
+        "Alcantarilla FC","Atl. Santa Cruz","Atlético Pulpileño","Bala Azul","Bullas Deportivo",
+        "CD Algar","CD Cotillas EG","Deportivo Marítimo","FC Cartagena B",
+        "Mar Menor San Javier","Mazarrón FC","Minerva","Olímpico de Totana","Santomera",
+        "UCAM Murcia B","UD Los Garres","Unión Molinense","AD Llerenense","CD Azuaga",
+        "CD Gévora","CD Quintana","CD Zafra","CF Jaraíz","CF Villanovense",
+        "Cabeza Del Buey","Castuera","EF Puebla de la Calzada","Guadiana","Jerez","Moralo",
+        "Plasencia","Pueblonuevo","Santa Amalia","UD Montijo","Villafranca","AD San Juan",
+        "Aoiz","Avance Ezcabarte","Beti Kozkor","Beti Onak","CD Cortes","CD Huarte",
+        "CD Pamplona","CD Valle de Egüés","Cantolagua","Cirbonero","Doneztebe","FC Bidezarra",
+        "Gazte Berriak","Izarra","Mutilvera","Subiza","UDC Txantrea","Agoncillo","Anguiano",
+        "CD Alfaro","CD Berceo","CD Calahorra","CD Varea","Calasancio","Casalarreina",
+        "Cenicero","Comillas CF","Haro Deportivo","La Calzada","Oyonesa","Pradejón",
+        "River Ebro","San Marcial","Vianés","Yagüe","Almudévar","Andorra CF",
+        "Atlético Monzón","Brea","CD Belchite 97","CD Binéfar","CD Caspe","CD Cuarte",
+        "CD La Almunia","CDJ Tamarite","CF Epila","Deportivo Aragón","Ejea","Huesca B",
+        "Illueca","Internacional Huesca","Robres","UD Fraga","AD San Clemente","CD Illescas",
+        "CD Manchego Ciudad Real","CD Marchamalo","CD Noblejas","CD Quintanar del Rey",
+        "CD Tarancón","CD Toledo","CD Torrijos","CD Villacañas","CF La Solana",
+        "CP Villarrobledo","Guadalajara Promesas","Huracán de Balazote","UD Almansa",
+        "UD Yugo Socuéllamos","Villa CD","Villarrubia CF"
+      ],
+      "teams_by_group": {
+        "Grupo 1 - Galicia": ["Alondras CF","Antela FC","Arenteiro","At. Arteixo","At. Coruña Montañeros","Barco","Boiro","CD Estradense","CD Lalín","Céltiga FC","Gran Peña","Pontevedra B","Portonovo","RC Villalbés","SD Sarriana","Silva SD","Somozas","Viveiro"],
+        "Grupo 2 - Asturias": ["Andés","Astur","Avilés Stadium","CD Colunga","CD Covadonga","CD Mosconia","CD Praviano","Caudal Deportivo","Club Siero","Condal","EI San Martín","Lealtad Villaviciosa","Llanes","L´Entregu CF","Sporting Atlético","UC Ceares","UD Gijón Industrial","UP Langreo"],
+        "Grupo 3 - Cantabria": ["Atlético Albericia","Atlético Mineros","Barquereño","CD Bezana","CD Guarnizo","CD Laredo","CD Naval","CF Vimenor","Castro","Cayón","Revilla","SD Solares","SD Torina","Selaya","Sámano","Tropezón","UM Escobedo","Velarde CF"],
+        "Grupo 4 - País Vasco": ["Amurrio","Aretxabaleta","Beasain KE","CD Aurrera Vitoria","CD Derio","CD Lagun Onak","Deportivo Alavés C","Eibar C","Leioa","Pasaia KE","Real Sociedad C","Real Unión Club B","SCD Durango","SD Erandio","San Ignacio","Santurtzi","Sodupe","Touring KE"],
+        "Grupo 5 - Cataluña": ["Atlètic Lleida","Badalona","CE Europa B","CF Peralada","CF Pobla de Mafumet","CFJ Mollerussa","CP San Cristóbal","Cerdanyola FC","FE Grama","L´Escala","L´Hospitalet","Martinenc","Montañesa","San Juan At. Montcada","UE Cornellà","UE Tona","UE Vilassar de Mar","Vilanova i la Geltrú CF"],
+        "Grupo 6 - Comunidad Valenciana": ["AC Torrellano","At. Levante","At. Saguntino","Atzeneta","Buñol","CD Acero","CD Roda","CD Utiel","Crevillente Deportivo","Eldense B","Español de San Vicente","Hércules B","Ontinyent 1931","SC Torrevieja","Soneja","Torrent CF","UD Vall de Uxó","Villarreal C"],
+        "Grupo 7 - Comunidad de Madrid": ["AD Torrejón CF","CD Colonia Moscardó","CD Móstoles URJC","CF Pozuelo","CP Parla Escuela","Cala Pozuelo","Fuenlabrada","Galapagar","Las Rozas","Leganés B","México FC","Rayo C. Alcobendas","Rayo Vallecano B","Real Aranjuez CF","Siello FC","Trival Valderas","UD Sanse B","Unión Adarve"],
+        "Grupo 8 - Castilla y León": ["Arandina","Atl. Bembibre","Atl. Mansillés","Burgos CF B","CD Colegios Diocesanos","CD Villaralbo","Calasanz de Soria","Guijuelo","Júpiter Leonés","La Virgen del Camino","Mirandés B","Palencia CF","Palencia Cristo Atlético","SD Almazán","Salamanca UDS B","Turégano","UD Santa Marta","Unionistas Salamanca B"],
+        "Grupo 9 - Andalucía oriental y Melilla": ["Almería B","Arenas de Armilla","At. Malagueño","At. Marbella Paraíso","Atletico Porcuna","CD Alhaurino","CD Cantoria","CF Motril","Churriana de la Vega","FC Marbellí","Huétor Vega","Mancha Real","Málaga Juniors","Recreativo Granada","UD Melilla","UD San Pedro","UD Torre Del Mar","UDC Torredonjimeno"],
+        "Grupo 10 - Andalucía occidental y Ceuta": ["AD Ceuta FC B","Atlético Onubense","Bollullos CF","CD Pozoblanco","Chiclana CF","Conil","Cádiz CF Mirandilla","Córdoba CF B","Dos Hermanas 1971","Egabrense","RB Linense","RC Portuense","Real Betis C","San Roque de Lepe","Sevilla C","UD Tomares","Utrera","Xerez Deportivo"],
+        "Grupo 11 - Islas Baleares": ["Binissalem","CD Migjorn","CE Andratx","Cardassar","Constància","Inter Ibiza","Llosetense","Manacor","Mercadal","PE Sant Jordi","Platges de Calvià","SD Formentera","SD Ibiza","Santanyi","Sineu","UD Arenal","UE Alcudia","UE Porreres"],
+        "Grupo 12 - Islas Canarias": ["CD Laguna","CD Mensajero","CD San Miguel","Estrella","Lanzarote","Llanos Aridane","Marino","Panadería Pulido","Playas de Sotavento","Real Unión Tenerife","SD Villaverde Norte","San Bartolomé CF","Tenerife C","UD Añaza","UD Las Palmas C","UD San Fernando","Union Sur Yaiza","Villa Santa Brígida"],
+        "Grupo 13 - Región de Murcia": ["Aguilas FC B","Alcantarilla FC","Atl. Santa Cruz","Atlético Pulpileño","Bala Azul","Bullas Deportivo","CD Algar","CD Cotillas EG","Deportivo Marítimo","FC Cartagena B","Mar Menor San Javier","Mazarrón FC","Minerva","Olímpico de Totana","Santomera","UCAM Murcia B","UD Los Garres","Unión Molinense"],
+        "Grupo 14 - Extremadura": ["AD Llerenense","CD Azuaga","CD Gévora","CD Quintana","CD Zafra","CF Jaraíz","CF Villanovense","Cabeza Del Buey","Castuera","EF Puebla de la Calzada","Guadiana","Jerez","Moralo","Plasencia","Pueblonuevo","Santa Amalia","UD Montijo","Villafranca"],
+        "Grupo 15 - Navarra": ["AD San Juan","Aoiz","Avance Ezcabarte","Beti Kozkor","Beti Onak","CD Cortes","CD Huarte","CD Pamplona","CD Valle de Egüés","Cantolagua","Cirbonero","Doneztebe","FC Bidezarra","Gazte Berriak","Izarra","Mutilvera","Subiza","UDC Txantrea"],
+        "Grupo 16 - La Rioja": ["Agoncillo","Anguiano","CD Alfaro","CD Berceo","CD Calahorra","CD Varea","Calasancio","Casalarreina","Cenicero","Comillas CF","Haro Deportivo","La Calzada","Oyonesa","Pradejón","River Ebro","San Marcial","Vianés","Yagüe"],
+        "Grupo 17 - Aragón": ["Almudévar","Andorra CF","Atlético Monzón","Brea","CD Belchite 97","CD Binéfar","CD Caspe","CD Cuarte","CD La Almunia","CDJ Tamarite","CF Epila","Deportivo Aragón","Ejea","Huesca B","Illueca","Internacional Huesca","Robres","UD Fraga"],
+        "Grupo 18 - Castilla-La Mancha": ["AD San Clemente","CD Illescas","CD Manchego Ciudad Real","CD Marchamalo","CD Noblejas","CD Quintanar del Rey","CD Tarancón","CD Toledo","CD Torrijos","CD Villacañas","CF La Solana","CP Villarrobledo","Guadalajara Promesas","Huracán de Balazote","UD Almansa","UD Yugo Socuéllamos","Villa CD","Villarrubia CF"]
+      }
     }
   ],
   "colors": {
     "Real Madrid": "#ffffff",
     "FC Barcelona": "#a50044",
     "Atlético de Madrid": "#cb3524",
-    "Sevilla FC": "#d81920",
+    "Sevilla": "#d81920",
     "Real Betis": "#00954c",
     "Real Sociedad": "#0067b1",
     "Athletic Club": "#ee2523",
-    "Villarreal CF": "#ffe667",
-    "Valencia CF": "#f18e00",
+    "Villarreal": "#ffe667",
+    "Valencia": "#f18e00",
     "Girona FC": "#d40000",
-    "CA Osasuna": "#d91a21",
-    "Celta de Vigo": "#8ac3ee",
+    "Osasuna": "#d91a21",
+    "Celta": "#8ac3ee",
     "RCD Mallorca": "#e20613",
-    "UD Almería": "#e20613",
+    "Almería": "#e20613",
     "Rayo Vallecano": "#ffffff",
-    "Getafe CF": "#005999",
+    "Getafe": "#005999",
     "UD Las Palmas": "#ffe400",
-    "Deportivo Alavés": "#0761af"
+    "Deportivo Alavés": "#0761af",
+    "Elche": "#00954c",
+    "Espanyol": "#007fc8",
+    "Levante": "#004b9b",
+    "Málaga": "#005ca9",
+    "Racing": "#00a650",
+    "RC Deportivo": "#004b9b",
+    "CD Castellón": "#ffe500",
+    "Granada": "#d91a21",
+    "Burgos CF": "#000000",
+    "Eibar": "#e2001a",
+    "Córdoba CF": "#00a650",
+    "Real Valladolid": "#7b2b8f",
+    "Real Oviedo": "#0052a5",
+    "Real Sporting": "#e2001a",
+    "Tenerife": "#0066b3",
+    "CE Sabadell": "#00a650",
+    "Eldense": "#ffd100",
+    "FC Andorra": "#ffd100",
+    "Leganés": "#005ca9",
+    "Albacete": "#ffffff",
+    "Cádiz": "#ffe500",
+    "AD Ceuta FC": "#ffffff"
+  },
+  "autonomous_leagues_status": {
+    "included": false,
+    "reason": "No se han incorporado las primeras categorías autonómicas: sus nombres, estructura y grupos varían por federación y no se han verificado todos los listados 2026/27. No se han rellenado con datos inventados.",
+    "communities_pending": [
+      "Andalucía","Aragón","Asturias","Illes Balears","Canarias","Cantabria",
+      "Castilla-La Mancha","Castilla y León","Cataluña","Comunitat Valenciana",
+      "Extremadura","Galicia","La Rioja","Comunidad de Madrid",
+      "Región de Murcia","Navarra","País Vasco"
+    ]
   }
 }

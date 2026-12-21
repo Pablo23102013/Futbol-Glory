@@ -1,10 +1,10 @@
 /* =========================================================
-   FÚTBOL GLORY v6 - Motor del juego (parte 1)
+   FÚTBOL GLORY v6.1 - Motor del juego (2026/27)
    ========================================================= */
 
-const SAVE_KEY = 'futbol_glory_v6';
+const SAVE_KEY = 'futbol_glory_v6_1';
 
-/* ===== DATOS GLOBALES (se cargan de data/*.json) ===== */
+/* ===== DATOS GLOBALES ===== */
 let LEAGUES = [];
 let AMISTAR_LEVELS = [];
 let EUROPE_TEAMS = [];
@@ -72,6 +72,7 @@ function toggleSound(){
     try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
   }
   if(soundEnabled) playSound('notify');
+  if(game) game.soundEnabled = soundEnabled;
 }
 function playSound(type){
   if(!soundEnabled || !audioCtx) return;
@@ -113,7 +114,7 @@ async function loadAllData(){
       fetch('data/staff.json').then(r=>r.json())
     ]);
     LEAGUES = clubs.leagues;
-    CLUB_COLORS = clubs.colors;
+    CLUB_COLORS = clubs.colors || {};
     AMISTAR_LEVELS = amistar;
     EUROPE_TEAMS = europe;
     FIRST_NAMES = players.firstNames;
@@ -144,12 +145,31 @@ async function loadAllData(){
 
 function initNicknames(){
   const sel = document.getElementById('inpNick');
+  if(!sel) return;
   sel.innerHTML = '';
   NICKNAMES.forEach(n=>{
     const opt = document.createElement('option');
     opt.value = n; opt.textContent = n;
     sel.appendChild(opt);
   });
+}
+
+/* ===== NUEVO: NIVELES JERÁRQUICOS ===== */
+/* Ahora 1 = 1ª División (máximo) y 5 = 3ª RFEF (mínimo). */
+/* Usamos l.level (1=3ªRFEF ... 5=1ªDivisión) o fallback (6 - leagueId). */
+function getLeagueLevel(leagueId){
+  const l = LEAGUES.find(x=>x.id===leagueId);
+  if(!l) return 1;
+  return l.level || (6 - leagueId);
+}
+function getLeagueByLevel(level){
+  return LEAGUES.find(l=>l.level===level) || LEAGUES[LEAGUES.length-1];
+}
+function getLowestLeague(){
+  return LEAGUES.reduce((low,l)=> (l.level||6-l.id) < (low.level||6-low.id) ? l : low, LEAGUES[0]);
+}
+function getHighestLeague(){
+  return LEAGUES.reduce((high,l)=> (l.level||6-l.id) > (high.level||6-high.id) ? l : high, LEAGUES[0]);
 }
 
 /* ===== GUARDADO ===== */
@@ -326,7 +346,7 @@ function createCoach(){
       pendingMarket:false,
       postcardPending:false,
       rivalMatchPlayed:false,
-      amistarLevel:1,
+      amistarLevel:1, amistarGroup:null, amistarClubs:null,
       formation:'442', style:'balanced',
       cup:null, cupRound:0,
       europe:null, europeStage:0,
@@ -338,13 +358,12 @@ function createCoach(){
       weather:'sunny',
       lastTicketIncome:0, lastSponsorIncome:0, lastSalaryPaid:0,
       clubValues:{},
-      eventQueue:[],      // NUEVO: eventos en cola
-      pendingEvents:[],   // NUEVO
+      eventQueue:[],
       electionPending:false,
+      electionCampaign:0,
       soundEnabled:false,
-      leagueChampions: {}, // NUEVO: historial de campeones por liga
-      topScorersHistory: [], // NUEVO
-      bourseHistory: {}    // NUEVO: precios de acciones
+      leagueChampions: {},
+      bourseHistory: {}
     };
     applyDifficulty();
     game.squad = generateSquad();
@@ -376,7 +395,7 @@ function applyDifficulty(){
 function generateSquad(){
   const squad = [];
   const usedNames = new Set();
-  const leagueId = game.league ? game.league.id : 1;
+  const level = game.league ? getLeagueLevel(game.league.id) : 1;
   const isYouth = game.isYouth || false;
   for(let i=0;i<23;i++){
     let name;
@@ -386,7 +405,7 @@ function generateSquad(){
     const pos = POSITIONS[i] || 'MC';
     let baseOvr;
     if(isYouth) baseOvr = 30 + randInt(-5,10);
-    else baseOvr = 40 + (leagueId * 6) + randInt(-8,12);
+    else baseOvr = 40 + (level * 6) + randInt(-8,12);
     baseOvr = clamp(baseOvr, 25, 95);
     squad.push({
       name, pos, age: randInt(17,34), ovr: baseOvr,
@@ -437,7 +456,6 @@ function getTeamValue(clubName){
 }
 function getSharePrice(clubName){
   const value = getTeamValue(clubName);
-  // Fluido dinámico según historial
   const history = game.bourseHistory && game.bourseHistory[clubName];
   const factor = history ? 1 + (history * 0.02) : 1;
   return Math.round(value * 0.01 * factor);
@@ -450,7 +468,7 @@ function getMajorityClubLevels(){
     if((game.clubShares[clubName]||0) >= 51){
       for(const l of LEAGUES){
         if(l.clubs.includes(clubName)){
-          levels.push({ club:clubName, level:l.id, leagueName:l.name });
+          levels.push({ club:clubName, level: getLeagueLevel(l.id), leagueName:l.name, leagueId:l.id });
           break;
         }
       }
@@ -465,11 +483,12 @@ function getMinTrainableLeagueLevel(){
   return Math.max(1, minLevel - 2);
 }
 function canTrainLeague(leagueId){
-  return leagueId >= getMinTrainableLeagueLevel();
+  const level = getLeagueLevel(leagueId);
+  return level >= getMinTrainableLeagueLevel();
 }
 function getMaxSalaryForClub(clubName){
   const value = getTeamValue(clubName);
-  return Math.round(value * 0.20); // 20% del valor del club
+  return Math.round(value * 0.20);
 }
 
 /* ===== OFERTAS ===== */
@@ -479,53 +498,61 @@ function generateOffers(){
   const mods = getDifficultyMods();
   const salaryMult = mods.salaryMult;
   const budgetMult = mods.budgetMult;
+  const lowest = getLowestLeague(); // 3ª RFEF
+  const div2 = LEAGUES.find(l=>l.id===2); // 2ª División
+  const div1 = LEAGUES.find(l=>l.id===1); // 1ª División
+  const rfef1 = LEAGUES.find(l=>l.id===3); // 1ª RFEF
+  const rfef2 = LEAGUES.find(l=>l.id===4); // 2ª RFEF
 
+  // Oferta A: 3ª RFEF (nivel más bajo)
   offers.push({
-    id:'A', club:pick(LEAGUES[0].clubs), league:LEAGUES[0], group:pick(LEAGUES[0].groups),
+    id:'A', club:pick(lowest.clubs), league:lowest, group:pick(lowest.groups),
     role:'Primer Entrenador', budget:0, salary:Math.round(12000*salaryMult), duration:1,
     desc:'Jefe absoluto. Presupuesto cero y presión máxima.',
     pros:['Control total','Ascenso rápido'], cons:['Presupuesto 0','Presión máxima'], difficulty:'Alta'
   });
+  // Oferta B: Infantil en 2ª RFEF (Liga Amistar)
   offers.push({
-    id:'B', club:pick(LEAGUES[2].clubs), league:LEAGUES[2], group:'Liga Amistar',
+    id:'B', club:pick(rfef2.clubs), league:rfef2, group:'Liga Amistar',
     role:'Entrenador Infantil A', budget:Math.round(50000*budgetMult), salary:Math.round(18000*salaryMult), duration:4,
     desc:'Instalaciones top y 4 años para demostrar.',
     pros:['Instalaciones top','4 años'], cons:['Poco protagonismo','Liga Amistar'], difficulty:'Baja',
     isYouth:true, amistarLevel:1
   });
+  // Oferta C: Segundo entrenador en 2ª RFEF
   offers.push({
-    id:'C', club:pick(LEAGUES[1].clubs), league:LEAGUES[1], group:pick(LEAGUES[1].groups),
+    id:'C', club:pick(rfef2.clubs), league:rfef2, group:pick(rfef2.groups),
     role:'Segundo Entrenador', budget:Math.round(20000*budgetMult), salary:Math.round(15000*salaryMult), duration:2,
     desc:'Aprendes rápido junto a un veterano.',
     pros:['Aprendizaje rápido'], cons:['Sin control total'], difficulty:'Media'
   });
   if(ovr>=25){
     offers.push({
-      id:'D', club:pick(LEAGUES[1].clubs), league:LEAGUES[1], group:pick(LEAGUES[1].groups),
+      id:'D', club:pick(rfef2.clubs), league:rfef2, group:pick(rfef2.groups),
       role:'Primer Entrenador', budget:Math.round(30000*budgetMult), salary:Math.round(22000*salaryMult), duration:2,
-      desc:'Primer entrenador en 3ª RFEF.',
+      desc:'Primer entrenador en 2ª RFEF.',
       pros:['Control total','Liga nacional'], cons:['Presupuesto ajustado'], difficulty:'Media'
     });
   }
   if(ovr>=40){
     offers.push({
-      id:'E', club:pick(LEAGUES[2].clubs), league:LEAGUES[2], group:pick(LEAGUES[2].groups),
+      id:'E', club:pick(rfef1.clubs), league:rfef1, group:pick(rfef1.groups),
       role:'Primer Entrenador', budget:Math.round(80000*budgetMult), salary:Math.round(35000*salaryMult), duration:2,
-      desc:'2ª RFEF. El salto a categoría nacional.',
+      desc:'1ª RFEF. El salto a categoría nacional.',
       pros:['Categoría nacional'], cons:['Exigencia alta'], difficulty:'Alta'
     });
   }
   if(ovr>=55){
     offers.push({
-      id:'F', club:pick(LEAGUES[3].clubs), league:LEAGUES[3], group:pick(LEAGUES[3].groups),
+      id:'F', club:pick(div2.clubs), league:div2, group:'Liga',
       role:'Primer Entrenador', budget:Math.round(150000*budgetMult), salary:Math.round(55000*salaryMult), duration:3,
-      desc:'1ª RFEF. Fútbol profesional.',
+      desc:'2ª División. Fútbol profesional.',
       pros:['Fútbol profesional'], cons:['Presión alta'], difficulty:'Alta'
     });
   }
   if(ovr>=70){
     offers.push({
-      id:'G', club:pick(LEAGUES[4].clubs), league:LEAGUES[4], group:'Liga',
+      id:'G', club:pick(div2.clubs), league:div2, group:'Liga',
       role:'Primer Entrenador', budget:Math.round(500000*budgetMult), salary:Math.round(120000*salaryMult), duration:3,
       desc:'2ª División. Un club histórico busca entrenador.',
       pros:['Segunda División'], cons:['Presión máxima'], difficulty:'Muy alta'
@@ -533,7 +560,7 @@ function generateOffers(){
   }
   if(ovr>=85){
     offers.push({
-      id:'H', club:pick(LEAGUES[5].clubs), league:LEAGUES[5], group:'Liga',
+      id:'H', club:pick(div1.clubs), league:div1, group:'Liga',
       role:'Primer Entrenador', budget:Math.round(2000000*budgetMult), salary:Math.round(300000*salaryMult), duration:3,
       desc:'1ª División. El sueño de cualquier entrenador.',
       pros:['Primera División'], cons:['Presión extrema'], difficulty:'Extrema'
@@ -542,7 +569,6 @@ function generateOffers(){
   return offers.filter(o=>{
     if(game.presidency[o.club]) return false;
     if(!canTrainLeague(o.league.id)) return false;
-    // Tope salarial: no más del 20% del valor del club
     const maxSal = getMaxSalaryForClub(o.club);
     if(o.salary > maxSal) o.salary = maxSal;
     return true;
@@ -605,13 +631,35 @@ function acceptOffer(o){
   game.contractRemaining = o.duration;
   game.contractTotal = o.duration;
   game.pendingRenewal = false;
+
   if(o.isYouth){
     game.amistarLevel = o.amistarLevel || 1;
     game.league.name = AMISTAR_LEVELS[game.amistarLevel-1].name;
     game.league.group = 'Liga Amistar';
     game.league.id = game.amistarLevel;
+    const amistar = AMISTAR_LEVELS[game.amistarLevel-1];
+    if(amistar.groups && amistar.groups.length > 0){
+      const grp = pick(amistar.groups);
+      game.amistarGroup = grp.name;
+      game.amistarClubs = grp.clubs;
+    } else {
+      game.amistarGroup = null;
+      game.amistarClubs = amistar.clubs;
+    }
+  } else {
+    // Si la liga tiene grupos múltiples, elegir uno
+    if(o.league.groups.length > 1 && o.league.teams_by_group){
+      if(!o.league.teams_by_group[o.group]){
+        game.league.group = pick(o.league.groups);
+      }
+    }
   }
-  const leagueClubs = game.isYouth ? AMISTAR_LEVELS[game.amistarLevel-1].clubs : LEAGUES.find(l=>l.id===game.league.id).clubs;
+
+  const leagueClubs = game.isYouth
+    ? (game.amistarClubs || AMISTAR_LEVELS[game.amistarLevel-1].clubs)
+    : (LEAGUES.find(l=>l.id===game.league.id).teams_by_group && LEAGUES.find(l=>l.id===game.league.id).teams_by_group[game.league.group])
+      || LEAGUES.find(l=>l.id===game.league.id).clubs;
+
   game.rivalClub = leagueClubs.find(c=>c!==game.club.name) || null;
   game.squad = generateSquad();
   game.sponsors = generateSponsors();
@@ -648,7 +696,7 @@ function generateSponsors(){
 
 /* ===== OBJETIVOS ===== */
 function generateObjective(){
-  const leagueId = game.league.id;
+  const level = getLeagueLevel(game.league.id);
   const mods = getDifficultyMods();
   let obj;
   if(game.isYouth){
@@ -658,13 +706,13 @@ function generateObjective(){
       { text:'Acabar entre los 6 primeros', type:'top6', bonus:0.5 }
     ]);
   } else {
-    if(leagueId === 6){
+    if(level === 5){
       obj = pick([
         { text:'Acabar entre los 4 primeros (Europa)', type:'top4', bonus:2 },
         { text:'Acabar entre los 6 primeros', type:'top6', bonus:1 },
         { text:'Mantener la categoría', type:'survive', bonus:0.5 }
       ]);
-    } else if(leagueId === 5){
+    } else if(level === 4){
       obj = pick([
         { text:'Ascender a 1ª División', type:'promote', bonus:2 },
         { text:'Clasificarse para playoff de ascenso', type:'playoff', bonus:1 },
@@ -715,10 +763,15 @@ function generateLeagueTable(){
   let otherClubs;
   if(game.isYouth){
     const lvl = AMISTAR_LEVELS[game.amistarLevel-1];
-    otherClubs = lvl.clubs.filter(c=>c!==game.club.name);
+    const clubs = game.amistarClubs || lvl.clubs;
+    otherClubs = clubs.filter(c=>c!==game.club.name);
   } else {
     const leagueData = LEAGUES.find(l=>l.id===game.league.id);
-    otherClubs = leagueData.clubs.filter(c=>c!==game.club.name);
+    if(leagueData.teams_by_group && game.league.group && leagueData.teams_by_group[game.league.group]){
+      otherClubs = leagueData.teams_by_group[game.league.group].filter(c=>c!==game.club.name);
+    } else {
+      otherClubs = leagueData.clubs.filter(c=>c!==game.club.name);
+    }
   }
   const numTeams = Math.min(18, otherClubs.length+1);
   const shuffled = [...otherClubs].sort(()=>Math.random()-.5);
@@ -749,7 +802,15 @@ function generateCup(){
   const teams = [];
   teams.push({ name:game.club.name, isPlayer:true, eliminated:false });
   const leagueData = LEAGUES.find(l=>l.id===game.league.id);
-  const others = leagueData ? leagueData.clubs.filter(c=>c!==game.club.name && !c.includes(' B')) : [];
+  let others = [];
+  if(leagueData){
+    if(leagueData.teams_by_group && game.league.group && leagueData.teams_by_group[game.league.group]){
+      others = leagueData.teams_by_group[game.league.group];
+    } else {
+      others = leagueData.clubs;
+    }
+  }
+  others = others.filter(c=>c!==game.club.name && !c.includes(' B'));
   const shuffled = [...others].sort(()=>Math.random()-.5).slice(0,15);
   shuffled.forEach(c=>teams.push({ name:c, isPlayer:false, eliminated:false }));
   game.cup = { teams, round:1, matches:[], champion:null };
@@ -798,9 +859,9 @@ function playCupRound(){
   }
 }
 
-/* ===== EUROPA (equipos inventados) ===== */
+/* ===== EUROPA ===== */
 function generateEurope(){
-  if(game.isYouth || game.league.id !== 6) return;
+  if(game.isYouth || getLeagueLevel(game.league.id) !== 5) return;
   const teams = [];
   teams.push({ name:game.club.name, isPlayer:true, eliminated:false, points:0, gf:0, gc:0 });
   const shuffled = [...EUROPE_TEAMS].sort(()=>Math.random()-.5).slice(0,7);
@@ -810,7 +871,6 @@ function generateEurope(){
 }
 function playEuropeRound(){
   if(!game.europe || game.europe.champion) return;
-  // Fase de grupos: 7 jornadas
   if(game.europeStage <= 7){
     const active = game.europe.teams.filter(t=>!t.eliminated);
     const shuffled = [...active].sort(()=>Math.random()-.5);
@@ -825,15 +885,12 @@ function playEuropeRound(){
     game.europe.matches = matches;
     game.europeStage++;
     if(game.europeStage > 7){
-      // Ordenar y clasificar
       const sorted = [...game.europe.teams].sort((a,b)=>b.points-a.points);
       const qualified = sorted.slice(0,4);
-      // Eliminar al resto
       game.europe.teams.forEach(t=>{ if(!qualified.includes(t)) t.eliminated = true; });
       notify(`🌍 Europa: ${qualified.length} equipos clasificados para eliminatorias`,'warn');
     }
   } else {
-    // Eliminatorias
     const active = game.europe.teams.filter(t=>!t.eliminated);
     if(active.length < 2){ game.europe.champion = active[0]?.name || 'Ninguno'; return; }
     const shuffled = [...active].sort(()=>Math.random()-.5);
@@ -995,7 +1052,6 @@ function simulateMatchday(){
       }
     }
     rollInjuriesAndSuspensions();
-    // Resumen de jornada
     game.lastJornadaSummary = {
       matchday: game.matchday,
       result: res,
@@ -1087,7 +1143,7 @@ function applyMatchResult(a,b,ga,gb){
   else { a.pe++; b.pe++; a.pts++; b.pts++; }
 }
 
-/* ===== EVENTOS EN COLA (NUEVO v6) ===== */
+/* ===== EVENTOS ===== */
 function enqueueEvent(event){
   if(!game.eventQueue) game.eventQueue = [];
   game.eventQueue.push(event);
@@ -1099,7 +1155,7 @@ function processEventQueue(){
 function maybeGenerateRandomEvent(){
   if(game.eventQueue.length >= 2) return;
   if(Math.random() > 0.15) return;
-  const types = ['press', 'rumor', 'president', 'offer'];
+  const types = ['press', 'rumor'];
   const type = pick(types);
   if(type === 'press' && !game.pressConference && game.matchday > 5 && game.matchday < 35){
     game.pressConference = { question: pick(EVENT_TEXTS.pressQuestions || ['¿Cómo afronta el próximo partido?']) };
@@ -1117,12 +1173,15 @@ function maybeTriggerExternalOffer(){
   const ovr = game.ovr;
   const rep = game.reputation;
   if(ovr < 30 || rep < 20) return;
-  let targetLeague;
-  if(ovr >= 70) targetLeague = LEAGUES[4];
-  else if(ovr >= 50) targetLeague = LEAGUES[3];
-  else if(ovr >= 35) targetLeague = LEAGUES[2];
-  else targetLeague = LEAGUES[1];
-  if(targetLeague.id <= game.league.id) return;
+  const currentLevel = getLeagueLevel(game.league.id);
+  let targetLevel;
+  if(ovr >= 70) targetLevel = 4;
+  else if(ovr >= 50) targetLevel = 3;
+  else if(ovr >= 35) targetLevel = 2;
+  else targetLevel = 1;
+  if(targetLevel <= currentLevel) return;
+  const targetLeague = getLeagueByLevel(targetLevel);
+  if(!targetLeague) return;
   if(!canTrainLeague(targetLeague.id)) return;
   const club = pick(targetLeague.clubs.filter(c=>c!==game.club.name && !game.presidency[c]));
   if(!club) return;
@@ -1185,15 +1244,8 @@ function getPlayerPosition(){
 
 /* ===== JUGAR ===== */
 function playMatchday(){
-  // Eventos previos
-  if(game.eventQueue.length > 0){
-    renderCareer();
-    return;
-  }
-  if(game.rumors.length > 0 && !game.rumors[0].resolved){
-    renderCareer();
-    return;
-  }
+  if(game.eventQueue.length > 0){ renderCareer(); return; }
+  if(game.rumors.length > 0 && !game.rumors[0].resolved){ renderCareer(); return; }
   if(!game.pressConference && Math.random() < 0.15 && game.matchday > 5 && game.matchday < 35){
     const questions = EVENT_TEXTS.pressQuestions || [
       '¿Cómo afronta el próximo partido?',
@@ -1207,7 +1259,6 @@ function playMatchday(){
   if(res){
     game.lastMatchResult = res;
     addLog(`⚽ Jornada ${game.matchday}: ${res.isHome?game.club.name+' '+res.gf+'-'+res.gc+' '+res.opponent:res.opponent+' '+res.gc+'-'+res.gf+' '+game.club.name} (${res.res==='win'?'Victoria':res.res==='draw'?'Empate':'Derrota'})`);
-    // Ingresos
     const salJornada = Math.round(game.stats.salary/38);
     game.personalMoney += salJornada;
     game.stats.totalSalaryEarned += salJornada;
@@ -1225,7 +1276,6 @@ function playMatchday(){
       const interest = Math.round(game.bank * 0.02 / 38);
       game.personalMoney += interest;
     }
-    // Bolsa: pequeño movimiento
     if(game.club) updateBourseHistory(res.res === 'win' ? 1 : res.res === 'loss' ? -1 : 0);
     maybeTriggerExternalOffer();
     maybeGenerateRandomEvent();
@@ -1282,11 +1332,7 @@ function updateBourseHistory(delta){
   game.bourseHistory[club] = clamp((game.bourseHistory[club]||0) + delta, -5, 10);
 }
 
-/* =========================================================
-   FÚTBOL GLORY v6 - Motor del juego (parte 2)
-   ========================================================= */
-
-/* ===== RENDER PRINCIPAL ===== */
+/* ===== RENDER ===== */
 function renderCareer(){
   updateHeader();
   renderDashboard();
@@ -1315,7 +1361,6 @@ function switchTab(id){
   document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
   event.target.classList.add('active');
   document.getElementById('tab-'+id).classList.add('active');
-  // Render específico al cambiar
   if(id==='league') renderLeagueTab();
   if(id==='bourse') renderBourseTab();
   if(id==='europe') renderEuropeTab();
@@ -1335,7 +1380,6 @@ function renderDashboard(){
 
   let html = '';
 
-  // Objetivo directiva
   if(game.activeObjective){
     html += `<div class="objective-card">
       <div class="otitle">🎯 Objetivo de la directiva</div>
@@ -1343,7 +1387,6 @@ function renderDashboard(){
     </div>`;
   }
 
-  // Reto presidente
   if(game.activeChallenge){
     html += `<div class="challenge-banner">
       <div class="ctitle">🏛️ RETO DEL PRESIDENTE</div>
@@ -1351,7 +1394,6 @@ function renderDashboard(){
     </div>`;
   }
 
-  // Presidente
   if(game.isPresident){
     html += `<div class="challenge-banner" style="border-color:var(--purple);background:linear-gradient(135deg,rgba(170,68,255,.15),rgba(68,136,255,.08))">
       <div class="ctitle" style="color:var(--purple)">👑 ERES PRESIDENTE DE ${game.presidentClub}</div>
@@ -1359,7 +1401,6 @@ function renderDashboard(){
     </div>`;
   }
 
-  // Inicio temporada
   if(game.matchday === 0 && !game.seasonDecisions.start){
     if(game.isYouth){
       html += renderStartDecisionYouth();
@@ -1368,12 +1409,10 @@ function renderDashboard(){
     }
   }
 
-  // Mercado invierno
   if(game.matchday === 19 && !game.seasonDecisions.winter){
     html += renderWinterEvent();
   }
 
-  // Decisión crítica
   if(game.matchday >= 34 && game.matchday < 38 && !game.seasonDecisions.extra){
     const pos = getPlayerPosition();
     const total = game.leagueTable.length;
@@ -1400,10 +1439,8 @@ function renderDashboard(){
     }
   }
 
-  // Táctica
   html += renderTacticsSelector();
 
-  // Botón jugar
   const blocked = (game.matchday === 0 && !game.seasonDecisions.start) ||
                   (game.matchday === 19 && !game.seasonDecisions.winter) ||
                   (game.matchday >= 34 && game.matchday < 38 && !game.seasonDecisions.extra && (getPlayerPosition()<=2 || getPlayerPosition()>=game.leagueTable.length-2));
@@ -1421,7 +1458,6 @@ function renderDashboard(){
       </div>`;
   }
 
-  // Resumen jornada
   if(game.lastJornadaSummary){
     const s = game.lastJornadaSummary;
     const cls = s.result==='win'?'good':s.result==='loss'?'bad':'';
@@ -1436,7 +1472,6 @@ function renderDashboard(){
       </div>`;
   }
 
-  // Narración
   if(game.lastNarration){
     const n = game.lastNarration;
     const cls = n.res === 'win' ? 'win' : n.res === 'draw' ? 'draw' : 'loss';
@@ -1452,7 +1487,6 @@ function renderDashboard(){
 
   el.innerHTML = html;
 }
-
 function renderStartDecision(){
   return `
     <div class="event-card critical">
@@ -1503,7 +1537,6 @@ function renderStartDecisionYouth(){
       </div>
     </div>`;
 }
-
 function renderTacticsSelector(){
   return `<div class="card">
     <h2>⚙️ TÁCTICA</h2>
@@ -1521,7 +1554,7 @@ function renderTacticsSelector(){
       </div>`).join('')}
     </div>
     <div class="attr-help">
-      <strong>Táctica</strong>: mejora el ataque y la defensa del equipo. <strong>Motivación</strong>: sube la moral y el rendimiento. <strong>Ojeo</strong>: mejora la cantera y el mercado. <strong>Negociación</strong>: mejores contratos. <strong>Finanzas</strong>: más ingresos y menos gastos.
+      <strong>Táctica</strong>: mejora el ataque y la defensa. <strong>Motivación</strong>: sube la moral. <strong>Ojeo</strong>: mejora la cantera. <strong>Negociación</strong>: mejores contratos. <strong>Finanzas</strong>: más ingresos.
     </div>
   </div>`;
 }
@@ -1680,7 +1713,7 @@ function openMarket(){ game.pendingMarket = true; renderCareer(); }
 function generateMarketPlayers(){
   const players = [];
   const usedNames = new Set();
-  const leagueId = game.league.id;
+  const level = game.league ? getLeagueLevel(game.league.id) : 1;
   const mods = getDifficultyMods();
   for(let i=0;i<5;i++){
     let name;
@@ -1688,7 +1721,7 @@ function generateMarketPlayers(){
     do { name = randomName(); guard++; } while(usedNames.has(name) && guard<20);
     usedNames.add(name);
     const pos = pick(['POR','DFC','LI','LD','MC','MP','EI','ED','DC']);
-    const ovr = clamp(50 + (leagueId*5) + randInt(-8,15), 35, 90);
+    const ovr = clamp(50 + (level*5) + randInt(-8,15), 35, 90);
     const price = Math.round(((ovr - 40) * 2000 + randInt(5000,15000)) * mods.marketMult);
     players.push({ name, pos, age:randInt(19,32), ovr, price });
   }
@@ -1832,11 +1865,10 @@ function doFinalDecision(type){
   game.seasonOvrGain.decisions = clamp(game.seasonOvrGain.decisions, -99, 2);
   addLog(msg); notify(msg,'success'); renderCareer();
 }
-
 function renderSeasonSummary(){
   const pos = getPlayerPosition();
   const total = game.leagueTable.length;
-  const leagueId = game.league.id;
+  const level = getLeagueLevel(game.league.id);
   let outcome = '', bonusOvr = 0, promoted = false, relegated = false, champion = false;
   if(game.isYouth){
     if(pos === 1){ champion = true; bonusOvr = 5; outcome = '🏆 ¡CAMPEÓN DE LA LIGA AMISTAR!'; }
@@ -1852,12 +1884,12 @@ function renderSeasonSummary(){
   } else {
     if(pos === 1){
       champion = true;
-      if(leagueId < 6){ bonusOvr = 5; outcome = '🏆 ¡CAMPEÓN Y ASCENSO DIRECTO!'; promoted = true; }
+      if(level < 5){ bonusOvr = 5; outcome = '🏆 ¡CAMPEÓN Y ASCENSO DIRECTO!'; promoted = true; }
       else { bonusOvr = 5; outcome = '🏆 ¡CAMPEÓN DE LIGA!'; }
     } else if(pos === 2){
-      if(leagueId < 6){ bonusOvr = 4; outcome = '🥈 Subcampeón y ascenso directo'; promoted = true; }
+      if(level < 5){ bonusOvr = 4; outcome = '🥈 Subcampeón y ascenso directo'; promoted = true; }
       else { bonusOvr = 2; outcome = '🥈 Subcampeón sin ascenso'; }
-    } else if(pos >= 3 && pos <= 6 && leagueId < 6){
+    } else if(pos >= 3 && pos <= 6 && level < 5){
       bonusOvr = 1; outcome = '🎯 Clasificado para playoff';
       if(Math.random() < 0.35 + (game.attributes.tactics-15)/200){ bonusOvr = 3; promoted = true; outcome = '🎉 ¡ASCENSO MEDIANTE PLAYOFF!'; }
       else { outcome = '❌ Eliminado en playoff'; }
@@ -1889,7 +1921,9 @@ function renderSeasonSummary(){
     notify('🏆 ¡Título conquistado!','trophy');
   }
   if(promoted){
-    game.trophies.push({ icon:'📈', name:'Ascenso a '+(LEAGUES.find(l=>l.id===leagueId+1)?.name||'categoría superior'), season:game.season, type:'silver' });
+    let nextLevel = level + 1;
+    const nextLeague = getLeagueByLevel(nextLevel);
+    game.trophies.push({ icon:'📈', name:'Ascenso a '+(nextLeague?.name||'categoría superior'), season:game.season, type:'silver' });
   }
   addLog(`🏁 Fin temporada ${game.season}: ${outcome} (${pos}º). Subida OVR: +${round1(netGain)}`);
   game.history.push({
@@ -1900,7 +1934,6 @@ function renderSeasonSummary(){
   game.age++;
   const finishedSeason = game.season;
   game.season++;
-  // Dividendos
   let dividends = 0;
   Object.keys(game.clubShares || {}).forEach(clubName=>{
     const pct = game.clubShares[clubName];
@@ -1920,7 +1953,6 @@ function renderSeasonSummary(){
     addLog(`🏦 Interés banco: +${fmtMoney(interest)}`);
     notify(`🏦 Interés banco: +${fmtMoney(interest)}`,'money');
   }
-  // Reto presidente
   if(game.activeChallenge){
     let challengeMet = false;
     const type = game.activeChallenge.type;
@@ -1932,15 +1964,14 @@ function renderSeasonSummary(){
     else { game.presidentRelation = clamp(game.presidentRelation - 10, 0, 100); }
     game.activeChallenge = null;
   }
-  // Historial campeones
   if(champion && game.league && game.league.name){
     if(!game.leagueChampions) game.leagueChampions = {};
     game.leagueChampions[game.league.name] = game.club.name;
   }
-  // Ascenso/descenso
   if(!game.isYouth){
-    if(promoted && leagueId < 6){
-      const nextLeague = LEAGUES.find(l=>l.id===leagueId+1);
+    if(promoted && level < 5){
+      const nextLevel = level + 1;
+      const nextLeague = getLeagueByLevel(nextLevel);
       game.league = { id:nextLeague.id, name:nextLeague.name, group:nextLeague.groups[0], isAmistar:false };
       game.club.name = pick(nextLeague.clubs);
       game.club.color = CLUB_COLORS[game.club.name]||'#00ff88';
@@ -1948,8 +1979,9 @@ function renderSeasonSummary(){
       game.reputation += 10;
       game.squad = generateSquad();
       game.sponsors = generateSponsors();
-    } else if(relegated && leagueId > 1){
-      const prevLeague = LEAGUES.find(l=>l.id===leagueId-1);
+    } else if(relegated && level > 1){
+      const prevLevel = level - 1;
+      const prevLeague = getLeagueByLevel(prevLevel);
       game.league = { id:prevLeague.id, name:prevLeague.name, group:prevLeague.groups[0], isAmistar:false };
       game.club.name = pick(prevLeague.clubs);
       game.club.color = CLUB_COLORS[game.club.name]||'#00ff88';
@@ -1960,20 +1992,17 @@ function renderSeasonSummary(){
       game.reputation += 2;
     }
   }
-  // Europa si clasifica (1ª División, top 4)
-  if(!game.isYouth && leagueId === 6 && pos <= 4){
+  if(!game.isYouth && level === 5 && pos <= 4){
     generateEurope();
     notify('🌍 ¡Clasificado para la Champions Glory!','trophy');
     addLog('🌍 Clasificado para la Champions Glory');
   }
   game.contractRemaining--;
   if(game.contractRemaining <= 0) game.pendingRenewal = true;
-  // Elecciones si presidente
   if(game.isPresident && game.season % 4 === 0){
     game.electionPending = true;
     game.electionCampaign = 0;
   }
-  // Postal
   game.postcardPending = true;
   const quotes = EVENT_TEXTS.postcardQuotes || ['El trabajo duro siempre da resultados.'];
   game.lastPostcard = {
@@ -2129,7 +2158,6 @@ function renderRenewal(){
   }
   const lifestyleBonus = game.lifestyleLevel >= 3 ? (game.lifestyleLevel === 3 ? 0.05 : 0.10) : 0;
   let salaryOffer = Math.round(game.stats.salary * (offerBetter ? 1.3 : 1.0) * (1 + lifestyleBonus));
-  // Tope: 20% del valor del club
   const maxSal = getMaxSalaryForClub(game.club.name);
   if(salaryOffer > maxSal) salaryOffer = maxSal;
   const durationOffer = offerBetter ? 3 : 2;
@@ -2386,7 +2414,7 @@ function openPresidentPanel(clubName){
   renderCareer();
 }
 
-/* ===== PESTAÑA PLANTILLA (con gestión de jugadores) ===== */
+/* ===== PESTAÑA PLANTILLA ===== */
 function renderSquadTab(){
   const el = document.getElementById('tab-squad');
   const squad = game.squad || [];
@@ -2467,7 +2495,6 @@ function openPlayerDetail(idx){
       <button class="btn tiny ghost" onclick="loanPlayer(${idx})">↩️ Ceder</button>
       <button class="btn tiny danger" onclick="closePlayerDetail()">Cerrar</button>
     </div>`;
-  // Eliminar detalles existentes
   document.querySelectorAll('.player-detail').forEach(el=>el.remove());
   el.querySelector('.card').appendChild(detail);
 }
@@ -2774,25 +2801,27 @@ function buyInsurance(level, cost){
   renderCareer();
 }
 
-/* ===== PESTAÑA BOLSA (con selector de liga) ===== */
+/* ===== PESTAÑA BOLSA ===== */
 let bourseLeagueFilter = 'all';
 function renderBourseTab(){
   const el = document.getElementById('tab-bourse');
-  const startLeague = game.league ? game.league.id : 1;
-  // Selector de liga
+  const currentLevel = getLeagueLevel(game.league.id);
   let selector = `<div class="league-selector">
     <label>Filtrar por liga:</label>
     <select id="bourseLeagueSelect" onchange="bourseLeagueFilter=this.value;renderBourseTab()">
       <option value="all" ${bourseLeagueFilter==='all'?'selected':''}>Todas las ligas</option>
-      ${LEAGUES.filter(l=>l.id >= startLeague).map(l=>`<option value="${l.id}" ${bourseLeagueFilter==l.id.toString()?'selected':''}>${l.name}</option>`).join('')}
+      ${LEAGUES.filter(l=>getLeagueLevel(l.id) >= 1 && getLeagueLevel(l.id) <= currentLevel + 2).map(l=>`<option value="${l.id}" ${bourseLeagueFilter==l.id.toString()?'selected':''}>${l.name}</option>`).join('')}
     </select>
   </div>`;
-  // Filtrar clubes
   const clubs = [];
   LEAGUES.forEach(l=>{
-    if(l.id >= startLeague){
+    const lv = getLeagueLevel(l.id);
+    if(lv >= 1 && lv <= currentLevel + 2){
       if(bourseLeagueFilter !== 'all' && l.id !== parseInt(bourseLeagueFilter)) return;
-      l.clubs.forEach(c=>{
+      const clubList = (l.teams_by_group && l.groups[0] && l.teams_by_group[l.groups[0]])
+        ? [...new Set(Object.values(l.teams_by_group).flat())]
+        : l.clubs;
+      clubList.forEach(c=>{
         if(c !== game.club.name){
           clubs.push({ name:c, league:l, value:getTeamValue(c), price:getSharePrice(c) });
         }
@@ -2800,7 +2829,6 @@ function renderBourseTab(){
     }
   });
   clubs.sort((a,b)=>b.value-a.value);
-  const accessible = clubs.filter(c=>c.league.id <= startLeague + 2);
   const minTrainLevel = getMinTrainableLeagueLevel();
   const majorityLevels = getMajorityClubLevels();
   const restrictionActive = majorityLevels.length > 0;
@@ -2825,7 +2853,7 @@ function renderBourseTab(){
         </div>
       </div>
       <div class="bourse-grid">
-        ${accessible.slice(0,50).map((c,i)=>{
+        ${clubs.slice(0,50).map((c,i)=>{
           const owned = game.clubShares[c.name] || 0;
           const isPres = game.presidency[c.name];
           const cls = isPres ? 'majority' : owned>0 ? 'owned' : '';
@@ -2905,27 +2933,24 @@ function claimPresidency(clubName){
   renderCareer();
 }
 
-/* ===== PESTAÑA LIGA (con vista de todas las ligas) ===== */
+/* ===== PESTAÑA LIGA ===== */
 let leagueViewFilter = 'all';
 function renderLeagueTab(){
   const el = document.getElementById('tab-league');
-  const currentLeagueId = game.league ? game.league.id : 1;
-  // Selector de liga
+  const currentLevel = getLeagueLevel(game.league.id);
   let selector = `<div class="league-selector">
     <label>Ver clasificación de:</label>
     <select id="leagueViewSelect" onchange="leagueViewFilter=this.value;renderLeagueTab()">
       <option value="all" ${leagueViewFilter==='all'?'selected':''}>Todas las ligas</option>
-      ${LEAGUES.filter(l=>l.id >= currentLeagueId - 2 && l.id <= currentLeagueId + 2).map(l=>`<option value="${l.id}" ${leagueViewFilter==l.id.toString()?'selected':''}>${l.name}${l.id===currentLeagueId?' (tu liga)':''}</option>`).join('')}
+      ${LEAGUES.filter(l=>getLeagueLevel(l.id) >= Math.max(1,currentLevel-2) && getLeagueLevel(l.id) <= currentLevel+2).map(l=>`<option value="${l.id}" ${leagueViewFilter==l.id.toString()?'selected':''}>${l.name}${l.id===game.league.id?' (tu liga)':''}</option>`).join('')}
     </select>
   </div>`;
   let html = selector;
-  // Mostrar tablas
   const leaguesToShow = (leagueViewFilter === 'all')
-    ? LEAGUES.filter(l=>l.id >= currentLeagueId - 2 && l.id <= currentLeagueId + 2)
+    ? LEAGUES.filter(l=>getLeagueLevel(l.id) >= Math.max(1,currentLevel-2) && getLeagueLevel(l.id) <= currentLevel+2)
     : LEAGUES.filter(l=>l.id === parseInt(leagueViewFilter));
   leaguesToShow.forEach(league=>{
-    const isCurrent = league.id === currentLeagueId;
-    // Si es mi liga actual, usar game.leagueTable (con datos reales). Si no, generar tabla ficticia.
+    const isCurrent = league.id === game.league.id;
     let sorted;
     if(isCurrent){
       sorted = [...game.leagueTable].sort((a,b)=>{
@@ -2935,8 +2960,10 @@ function renderLeagueTab(){
         return b.gf-a.gf;
       });
     } else {
-      // Generar tabla ficticia determinista
-      const teams = league.clubs.slice(0,18).map((c,idx)=>({
+      const clubList = (league.teams_by_group && league.groups[0] && league.teams_by_group[league.groups[0]])
+        ? [...new Set(Object.values(league.teams_by_group).flat())]
+        : league.clubs;
+      const teams = clubList.slice(0,18).map((c,idx)=>({
         name:c, isPlayer:false,
         color:CLUB_COLORS[c]||'#4488ff',
         pj:38, pg:randInt(8,25), pe:randInt(5,12), pp:0, gf:randInt(30,70), gc:randInt(20,60), pts:0
@@ -3062,7 +3089,6 @@ function renderTrophiesTab(){
     html += `</div>`;
   }
   html += `</div>`;
-  // Historial de campeones de liga
   if(game.leagueChampions && Object.keys(game.leagueChampions).length > 0){
     html += `<div class="card"><h2>📜 CAMPEONES HISTÓRICOS</h2>`;
     Object.keys(game.leagueChampions).forEach(leagueName=>{
@@ -3155,7 +3181,6 @@ function renderStatsTab(){
 function checkAchievements(){
   ACHIEVEMENTS.forEach(a=>{
     if(!game.achievements.includes(a.id)){
-      // Buscar la función de check
       const checks = getAchievementChecks();
       const checkFn = checks[a.id];
       if(checkFn && checkFn(game)){
@@ -3163,7 +3188,6 @@ function checkAchievements(){
         if(a.reward){
           if(a.reward.money>0) game.personalMoney += a.reward.money;
           if(a.reward.rep>0) game.reputation += a.reward.rep;
-          // Recompensas únicas
           if(a.reward.unique){
             if(a.reward.unique === 'ovr_plus_1'){ game.ovr = clamp(game.ovr+1, 10, 99); notify('🎁 Carta de recomendación: +1 OVR','trophy'); }
             if(a.reward.unique === 'secret_club'){ notify('🎁 Acceso a club secreto desbloqueado','trophy'); }
@@ -3189,7 +3213,7 @@ function getAchievementChecks(){
     president: g => g.isPresident,
     millionaire: g => g.personalMoney >= 1000000,
     world_class: g => g.ovr >= 99,
-    first_division: g => g.league && g.league.id === 6,
+    first_division: g => g.league && getLeagueLevel(g.league.id) === 5,
     ten_seasons: g => g.stats.seasons >= 10,
     cup_winner: g => g.stats.cups >= 1,
     bourse_master: g => Object.keys(g.clubShares||{}).filter(k=>g.clubShares[k]>0).length >= 5,
