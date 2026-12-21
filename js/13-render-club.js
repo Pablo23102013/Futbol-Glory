@@ -12,7 +12,10 @@ function renderClubTab(){
       <div class="status-row"><div class="sheader"><span>👥 Afición</span><span class="sval">${game.fanHappiness}% · ${gl(game.fanHappiness)}</span></div><div class="sbar"><div class="sfill ${gf(game.fanHappiness)}" style="width:${game.fanHappiness}%"></div></div></div>
     </div>${game.rivalClub?`<p class="muted" style="margin-top:12px;font-size:.75rem">⚔️ Rival: <strong>${game.rivalClub}</strong> · Derbis: ${game.stats.derbyWins||0}</p>`:''}</div>
     <div class="card"><h2>📊 ATRIBUTOS</h2><div class="attr-alloc">${Object.keys(ATTR_NAMES).map(a=>`<div class="attr-row"><div class="name">${ATTR_NAMES[a]}</div><div class="bar"><div class="bar-fill" style="width:${attrs[a]}%"></div></div><div class="val">${attrs[a]}</div></div>`).join('')}</div></div>`;
-  if(game.isPresident&&game.presidentClub===game.club.name)html+=renderPresidentPanel();
+if(game.isPresident && game.presidentClub){
+  ensurePresidencyData(game.presidentClub);
+  html += renderPresidentFullPanel();
+}
   Object.keys(game.presidency||{}).forEach(c=>{if(game.presidency[c]&&c!==game.club.name)html+=`<div class="card" style="border-color:var(--purple)"><h2 style="color:var(--purple)">👑 Presidente de ${c}</h2><button class="btn purple full" onclick="openPresidentPanel('${c.replace(/'/g,"\\'")}')">Abrir panel</button></div>`});
   el.innerHTML=html;
 }

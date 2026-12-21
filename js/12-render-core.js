@@ -1,7 +1,7 @@
 /* FÚTBOL GLORY v7.1 · 12 · Render principal y dashboard */
 function renderCareer(){
   updateHeader();renderDashboard();renderClubTab();renderSquadTab();renderVidaTab();
-  renderBourseTab();renderLeagueTab();renderCupTab();renderEuropeTab();
+ renderBourseTab();renderCompanyTab();renderLeagueTab();renderCupTab();renderEuropeTab();
   renderTrophiesTab();renderHistoryTab();renderStatsTab();saveGame();
   if(typeof refreshMobileMenu==='function')refreshMobileMenu();
 }
@@ -19,9 +19,10 @@ function switchTab(id){
   document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
   document.querySelector(`.tab[data-tab="${id}"]`)?.classList.add('active');
   document.getElementById('tab-'+id).classList.add('active');
-  if(id==='league')renderLeagueTab();
-  if(id==='bourse')renderBourseTab();
-  if(id==='europe')renderEuropeTab();
+    if(id==='league')renderLeagueTab();
+    if(id==='bourse')renderBourseTab();
+    if(id==='company')renderCompanyTab();
+    if(id==='europe')renderEuropeTab();
   if(typeof closeMobileMenu==='function')closeMobileMenu();
   if(typeof refreshMobileMenu==='function')refreshMobileMenu();
 }

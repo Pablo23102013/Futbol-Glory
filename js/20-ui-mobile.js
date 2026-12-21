@@ -5,6 +5,7 @@ const TABS_INFO=[
   {id:'squad',label:'Plantilla'},
   {id:'vida',label:'💼 Vida'},
   {id:'bourse',label:'📈 Bolsa'},
+  {id:'company',label:'🏢 Empresa'},
   {id:'league',label:'Liga'},
   {id:'cup',label:'🏆 Copa'},
   {id:'europe',label:'🌍 Europa'},

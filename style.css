@@ -62,4 +62,133 @@
   .squad-item .spos{order:0}
   .squad-item .sovr{order:2}
   .squad-item .sage,.squad-item .sstats,.squad-item .mood{order:3}
+  /* ===== v7.1: Panel desarrollador ===== */
+.dev-fab{
+  position:fixed;bottom:20px;right:20px;z-index:900;
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,#ff00ff,#00ffff);
+  border:2px solid #fff;color:#000;
+  font-size:1.5rem;cursor:pointer;
+  display:none;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px rgba(255,0,255,.4);
+  transition:all .2s;
+}
+.dev-fab:hover{transform:scale(1.1);box-shadow:0 12px 32px rgba(255,0,255,.6)}
+.dev-panel{
+  position:fixed;top:70px;right:20px;z-index:950;
+  width:300px;max-height:80vh;overflow-y:auto;
+  background:var(--card);border:2px solid #ff00ff;
+  border-radius:14px;padding:0;
+  box-shadow:0 20px 60px rgba(255,0,255,.3);
+  display:none;font-size:.75rem;
+}
+.dev-panel-header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 14px;background:linear-gradient(135deg,rgba(255,0,255,.2),rgba(0,255,255,.1));
+  border-bottom:1px solid #ff00ff;
+  font-weight:900;color:#ff88ff;font-size:.8rem;
+}
+.dev-panel-header button{
+  background:transparent;border:none;color:var(--text);
+  font-size:1rem;cursor:pointer;padding:0 4px;
+}
+.dev-panel-body{padding:12px}
+.dev-section{margin-bottom:14px}
+.dev-section h4{
+  font-size:.65rem;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--muted);margin-bottom:6px;font-weight:800;
+}
+.dev-section .dev-btn{
+  display:block;width:100%;background:var(--card2);
+  border:1px solid var(--border);border-radius:8px;
+  padding:7px 10px;margin-bottom:5px;color:var(--text);
+  font-family:inherit;font-size:.72rem;font-weight:700;
+  cursor:pointer;text-align:left;transition:all .15s;
+}
+.dev-section .dev-btn:hover{
+  border-color:#ff00ff;color:#ff88ff;
+  background:rgba(255,0,255,.08);
+}
+.dev-section .dev-btn.danger{
+  border-color:var(--red);color:var(--red);
+}
+.dev-section .dev-btn.danger:hover{
+  background:rgba(255,68,68,.1);border-color:#ff5555;
+}
+@media(max-width:600px){
+  .dev-panel{width:calc(100vw - 24px);right:12px;top:60px;max-height:75vh}
+  .dev-fab{width:46px;height:46px;font-size:1.2rem;bottom:14px;right:14px}
+}
+/* ===== v7.2: Modal compra de acciones tipo reloj ===== */
+.bourse-modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);
+  z-index:2100;display:flex;align-items:center;justify-content:center;padding:16px;
+  animation:fadeIn .2s ease;
+}
+.bourse-modal{
+  background:var(--card);border:2px solid var(--neon);border-radius:18px;
+  max-width:420px;width:100%;padding:20px;box-shadow:0 24px 80px rgba(0,255,136,.25);
+  animation:pop .3s ease;text-align:center;
+}
+.bourse-modal .bm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.bourse-modal .bm-title{font-size:1rem;font-weight:900;color:var(--neon)}
+.bourse-modal .bm-close{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:800}
+.bourse-modal .bm-club{font-size:1.05rem;font-weight:800;margin-bottom:4px}
+.bourse-modal .bm-league{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px}
+.bourse-modal .bm-dial-wrap{position:relative;width:220px;height:220px;margin:0 auto 14px;cursor:pointer;touch-action:none}
+.bourse-modal .bm-dial{width:100%;height:100%;transform:rotate(-90deg)}
+.bourse-modal .bm-dial-track{fill:none;stroke:var(--card2);stroke-width:18}
+.bourse-modal .bm-dial-fill{fill:none;stroke:var(--neon);stroke-width:18;stroke-linecap:round;transition:stroke-dashoffset .15s ease;filter:drop-shadow(0 0 6px rgba(0,255,136,.5))}
+.bourse-modal .bm-dial-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  pointer-events:none;
+}
+.bourse-modal .bm-dial-pct{font-size:2.2rem;font-weight:900;color:var(--neon);line-height:1}
+.bourse-modal .bm-dial-lbl{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.bourse-modal .bm-cost{font-size:1.3rem;font-weight:900;color:var(--yellow);margin-bottom:6px}
+.bourse-modal .bm-owned{font-size:.75rem;color:var(--muted);margin-bottom:12px}
+.bourse-modal .bm-actions{display:flex;gap:8px;flex-wrap:wrap}
+.bourse-modal .bm-actions .btn{flex:1}
+.bourse-modal .bm-quick{display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+.bourse-modal .bm-quick button{
+  background:var(--card2);border:1px solid var(--border);color:var(--muted);
+  border-radius:8px;padding:5px 12px;font-size:.72rem;font-weight:700;cursor:pointer;
+}
+.bourse-modal .bm-quick button:hover{border-color:var(--neon);color:var(--neon)}
+
+/* ===== v7.2: Pestaña Empresa ===== */
+.company-hero{
+  background:linear-gradient(135deg,rgba(0,204,255,.15),rgba(170,68,255,.08));
+  border:2px solid var(--blue);border-radius:16px;padding:20px;margin-bottom:16px;text-align:center;
+}
+.company-hero .ch-icon{font-size:3rem;margin-bottom:6px}
+.company-hero .ch-name{font-size:1.3rem;font-weight:900;color:var(--blue)}
+.company-hero .ch-sector{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.company-hero .ch-income{font-size:1.6rem;font-weight:900;color:var(--yellow);margin-top:10px}
+.company-hero .ch-income-lbl{font-size:.7rem;color:var(--muted);text-transform:uppercase}
+.company-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px}
+.company-action-card{
+  background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;
+  text-align:center;transition:all .2s;
+}
+.company-action-card .ca-ico{font-size:1.8rem}
+.company-action-card .ca-name{font-weight:800;font-size:.85rem;margin:4px 0}
+.company-action-card .ca-desc{font-size:.7rem;color:var(--muted);line-height:1.4;margin-bottom:8px}
+.company-action-card .ca-cost{font-size:.75rem;color:var(--yellow);font-weight:800;margin-bottom:6px}
+
+/* ===== v7.2: Gestión de presidente siempre visible ===== */
+.president-banner{
+  background:linear-gradient(135deg,rgba(170,68,255,.18),rgba(68,136,255,.08));
+  border:2px solid var(--purple);border-radius:14px;padding:14px 16px;margin-bottom:14px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.president-banner .pb-info{flex:1;min-width:200px}
+.president-banner .pb-title{font-weight:900;color:var(--purple);font-size:.9rem}
+.president-banner .pb-sub{font-size:.75rem;color:var(--muted);margin-top:2px}
+.president-banner .pb-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+@media(max-width:600px){
+  .bourse-modal .bm-dial-wrap{width:180px;height:180px}
+  .bourse-modal .bm-dial-pct{font-size:1.8rem}
+}
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Fútbol Glory v7.1</title>
+<title>Fútbol Glory v7.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 <div id="notifications"></div>
 
 <header id="mainHeader" style="display:none">
-  <div class="logo">⚽ FÚTBOL GLORY <span style="font-size:.7rem;color:var(--muted);font-weight:600">v7.1</span></div>
+  <div class="logo">⚽ FÚTBOL GLORY <span style="font-size:.7rem;color:var(--muted);font-weight:600">v7.2</span></div>
   <div class="header-stats">
     <div class="hstat ovr"><span class="lbl">OVR</span><span class="val" id="hOvr">15</span></div>
     <div class="hstat"><span class="lbl">Temp</span><span class="val" id="hSeason">1</span></div>
@@ -28,17 +28,14 @@
 
 <div id="mobileMenuOverlay" class="mobile-menu-overlay" onclick="toggleMobileMenu()"></div>
 <nav id="mobileMenu" class="mobile-menu">
-  <div class="mobile-menu-header">
-    <span>MENÚ</span>
-    <button onclick="toggleMobileMenu()">✕</button>
-  </div>
+  <div class="mobile-menu-header"><span>MENÚ</span><button onclick="toggleMobileMenu()">✕</button></div>
   <div class="mobile-menu-items" id="mobileMenuItems"></div>
 </nav>
 
 <div id="app">
   <div class="screen active" id="screen-home">
     <div class="hero">
-      <div class="version-badge">v7.1 · Temporada 2026/27</div>
+      <div class="version-badge">v7.2 · Temporada 2026/27</div>
       <h1>FÚTBOL GLORY</h1>
       <p class="sub">De don nadie a leyenda. Construye tu carrera como entrenador.</p>
       <button class="btn" id="btnContinue" style="display:none;margin-bottom:12px" onclick="continueCareer()">▶ CONTINUAR CARRERA</button>
@@ -46,9 +43,9 @@
       <button class="btn ghost" style="margin-top:8px;display:none" id="btnDelete" onclick="deleteCareer()">BORRAR PARTIDA</button>
       <div class="mechanics">
         <div class="mech"><div class="ico">🏟️</div><h4>5 Ligas + Amistar</h4><p>Desde 3ª RFEF hasta 1ª División.</p></div>
-        <div class="mech"><div class="ico">📈</div><h4>Bolsa libre</h4><p>Compra % de cualquier club con slider.</p></div>
-        <div class="mech"><div class="ico">🏢</div><h4>Funda tu empresa</h4><p>Crea tu negocio y gana rentas pasivas.</p></div>
-        <div class="mech"><div class="ico">🏆</div><h4>Copa, Europa y logros</h4><p>Competiciones y recompensas únicas.</p></div>
+        <div class="mech"><div class="ico">📈</div><h4>Bolsa tipo reloj</h4><p>Elige el % exacto con un dial circular.</p></div>
+        <div class="mech"><div class="ico">🏢</div><h4>Funda tu empresa</h4><p>Pestaña propia con gestión e ingresos.</p></div>
+        <div class="mech"><div class="ico">👑</div><h4>Gestión presidencial</h4><p>Si eres presidente, gestionas el club.</p></div>
       </div>
     </div>
   </div>
@@ -56,14 +53,8 @@
   <div class="screen" id="screen-create">
     <div class="card neon">
       <h2>👤 CREA TU ENTRENADOR</h2>
-      <div class="form-group">
-        <label>Nombre y apellidos</label>
-        <input type="text" id="inpName" placeholder="Ej: Javier Moreno" maxlength="30">
-      </div>
-      <div class="form-group">
-        <label>Apodo</label>
-        <select id="inpNick"></select>
-      </div>
+      <div class="form-group"><label>Nombre y apellidos</label><input type="text" id="inpName" placeholder="Ej: Javier Moreno" maxlength="30"></div>
+      <div class="form-group"><label>Apodo</label><select id="inpNick"></select></div>
       <div class="form-group">
         <label>Dificultad</label>
         <div class="difficulty-grid" id="difficultyList">
@@ -72,10 +63,7 @@
           <div class="diff-option" data-diff="hard" onclick="selectDifficulty('hard')"><div class="dico">🔥</div><div class="dname">Difícil</div><div class="ddesc">Más lesiones, mercado caro.</div></div>
         </div>
       </div>
-      <div class="form-group">
-        <label>Perfil</label>
-        <div class="profiles" id="profilesList"></div>
-      </div>
+      <div class="form-group"><label>Perfil</label><div class="profiles" id="profilesList"></div></div>
       <div id="attrAllocation" style="display:none">
         <h3>Distribuye puntos extra</h3>
         <div class="attr-alloc" id="attrAllocList"></div>
@@ -100,6 +88,7 @@
       <div class="tab" data-tab="squad" onclick="switchTab('squad')">Plantilla</div>
       <div class="tab" data-tab="vida" onclick="switchTab('vida')">💼 Vida</div>
       <div class="tab" data-tab="bourse" onclick="switchTab('bourse')">📈 Bolsa</div>
+      <div class="tab" data-tab="company" onclick="switchTab('company')">🏢 Empresa</div>
       <div class="tab" data-tab="league" onclick="switchTab('league')">Liga</div>
       <div class="tab" data-tab="cup" onclick="switchTab('cup')">🏆 Copa</div>
       <div class="tab" data-tab="europe" onclick="switchTab('europe')">🌍 Europa</div>
@@ -112,6 +101,7 @@
     <div class="tab-content" id="tab-squad"></div>
     <div class="tab-content" id="tab-vida"></div>
     <div class="tab-content" id="tab-bourse"></div>
+    <div class="tab-content" id="tab-company"></div>
     <div class="tab-content" id="tab-league"></div>
     <div class="tab-content" id="tab-cup"></div>
     <div class="tab-content" id="tab-europe"></div>
@@ -141,5 +131,9 @@
 <script src="js/18-render-misc.js"></script>
 <script src="js/19-init.js"></script>
 <script src="js/20-ui-mobile.js"></script>
+<script src="js/21-dev-mode.js"></script>
+<script src="js/22-bourse-modal.js"></script>
+<script src="js/23-company.js"></script>
+<script src="js/24-president.js"></script>
 </body>
 </html>
