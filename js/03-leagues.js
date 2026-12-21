@@ -1,18 +1,5 @@
-/* =========================================================
-   FÚTBOL GLORY v7 - 03 · Niveles jerárquicos de liga
-   ========================================================= */
-
-function getLeagueLevel(leagueId){
-  const l = LEAGUES.find(x=>x.id===leagueId);
-  if(!l) return 1;
-  return l.level || (6 - leagueId);
-}
-function getLeagueByLevel(level){
-  return LEAGUES.find(l=>l.level===level) || LEAGUES[LEAGUES.length-1];
-}
-function getLowestLeague(){
-  return LEAGUES.reduce((low,l)=> (l.level||6-l.id) < (low.level||6-low.id) ? l : low, LEAGUES[0]);
-}
-function getHighestLeague(){
-  return LEAGUES.reduce((high,l)=> (l.level||6-l.id) > (high.level||6-high.id) ? l : high, LEAGUES[0]);
-}
+/* FÚTBOL GLORY v7.1 · 03 · Jerarquía de ligas */
+function getLeagueLevel(id){const l=LEAGUES.find(x=>x.id===id);return l?(l.level||(6-l.id)):1}
+function getLeagueByLevel(lv){return LEAGUES.find(l=>l.level===lv)||LEAGUES[LEAGUES.length-1]}
+function getLowestLeague(){return LEAGUES.reduce((lo,l)=>(l.level||6-l.id)<(lo.level||6-lo.id)?l:lo,LEAGUES[0])}
+function getHighestLeague(){return LEAGUES.reduce((hi,l)=>(l.level||6-l.id)>(hi.level||6-hi.id)?l:hi,LEAGUES[0])}

@@ -1,93 +1,41 @@
-/* =========================================================
-   FÚTBOL GLORY v7 - 05 · Plantilla, cantera, valores realistas
-   ========================================================= */
-
+/* FÚTBOL GLORY v7.1 · 05 · Plantilla, cantera y valores realistas */
 function getTeamValue(clubName){
-  let hash = 0;
-  for(let i=0;i<clubName.length;i++) hash = ((hash<<5)-hash)+clubName.charCodeAt(i);
-  hash = Math.abs(hash);
-  let level = 1;
-  for(const l of LEAGUES){
-    const allClubs = l.teams_by_group ? Object.values(l.teams_by_group).flat() : l.clubs;
-    if(allClubs.includes(clubName)){
-      level = l.level || (6 - l.id);
-      break;
-    }
-  }
-  const ranges = {
-    1: { min: 2_000_000, max: 8_000_000 },
-    2: { min: 8_000_000, max: 25_000_000 },
-    3: { min: 25_000_000, max: 60_000_000 },
-    4: { min: 60_000_000, max: 200_000_000 },
-    5: { min: 200_000_000, max: 1_500_000_000 }
-  };
-  const r = ranges[level] || ranges[1];
-  const factor = (hash % 1000) / 1000;
-  const value = Math.round(r.min + (r.max - r.min) * Math.pow(factor, 1.5));
-  const history = game && game.bourseHistory && game.bourseHistory[clubName];
-  const histFactor = history ? 1 + (history * 0.03) : 1;
-  return Math.round(value * histFactor);
+  let h=0;for(let i=0;i<clubName.length;i++)h=((h<<5)-h)+clubName.charCodeAt(i);h=Math.abs(h);
+  let lv=1;for(const l of LEAGUES){const all=l.teams_by_group?Object.values(l.teams_by_group).flat():l.clubs;if(all.includes(clubName)){lv=l.level||(6-l.id);break}}
+  const r={1:{min:2e6,max:8e6},2:{min:8e6,max:25e6},3:{min:25e6,max:60e6},4:{min:60e6,max:200e6},5:{min:200e6,max:1.5e9}}[lv]||{min:2e6,max:8e6};
+  const f=(h%1000)/1000;let v=Math.round(r.min+(r.max-r.min)*Math.pow(f,1.5));
+  const hist=game&&game.bourseHistory&&game.bourseHistory[clubName];
+  return Math.round(v*(hist?1+hist*0.03:1));
 }
-function getSharePrice(clubName){
-  return Math.round(getTeamValue(clubName) * 0.01);
+function getSharePrice(c){return Math.round(getTeamValue(c)*0.01)}
+function getPlayerValue(ovr,age){
+  if(ovr<40)return Math.round(ovr*5000);
+  const base=Math.pow(ovr-40,2.2)*3000;
+  const af=age<=22?1.6:age<=27?1.2:age<=30?1:age<=33?.6:.25;
+  return Math.round(base*af);
 }
-function getPlayerValue(ovr, age){
-  if(ovr < 40) return Math.round(ovr * 5_000);
-  const base = Math.pow(ovr - 40, 2.2) * 3_000;
-  const ageFactor = age <= 22 ? 1.6 : age <= 27 ? 1.2 : age <= 30 ? 1.0 : age <= 33 ? 0.6 : 0.25;
-  return Math.round(base * ageFactor);
-}
-
 function generateSquad(){
-  const squad = [];
-  const usedNames = new Set();
-  const level = game.league ? getLeagueLevel(game.league.id) : 1;
-  const isYouth = game.isYouth || false;
+  const sq=[],used=new Set(),lv=game.league?getLeagueLevel(game.league.id):1,y=game.isYouth||false;
   for(let i=0;i<23;i++){
-    let name;
-    let guard = 0;
-    do { name = randomName(); guard++; } while(usedNames.has(name) && guard < 20);
-    usedNames.add(name);
-    const pos = POSITIONS[i] || 'MC';
-    let baseOvr;
-    if(isYouth) baseOvr = 30 + randInt(-5,10);
-    else baseOvr = 40 + (level * 6) + randInt(-8,12);
-    baseOvr = clamp(baseOvr, 25, 95);
-    const age = randInt(17,34);
-    squad.push({
-      name, pos, age, ovr: baseOvr,
-      goals:0, assists:0, injured:0, injuryType:null, suspended:0,
-      mood: 70, contractYears: randInt(1,4), value: getPlayerValue(baseOvr, age)
-    });
+    let n,g=0;do{n=randomName();g++}while(used.has(n)&&g<20);used.add(n);
+    const pos=POSITIONS[i]||'MC';let ovr=y?30+randInt(-5,10):40+(lv*6)+randInt(-8,12);
+    ovr=clamp(ovr,25,95);const age=randInt(17,34);
+    sq.push({name:n,pos,age,ovr,goals:0,assists:0,injured:0,injuryType:null,suspended:0,mood:70,contractYears:randInt(1,4),value:getPlayerValue(ovr,age)});
   }
-  return squad;
+  return sq;
 }
 function generateYouthProspects(){
-  const prospects = [];
-  const usedNames = new Set();
-  const regions = Object.keys(REGIONAL_NAMES);
+  const pr=[],used=new Set(),regs=Object.keys(REGIONAL_NAMES);
   for(let i=0;i<3;i++){
-    let name;
-    let guard = 0;
-    do {
-      const r = pick(regions);
-      name = regionalName(r);
-      guard++;
-    } while(usedNames.has(name) && guard<20);
-    usedNames.add(name);
-    const pos = pick(['POR','DFC','LI','LD','MC','MP','EI','ED','DC']);
-    const ovr = clamp(35 + randInt(0,25), 30, 70);
-    prospects.push({ name, pos, age:randInt(15,18), ovr, potential: clamp(ovr + randInt(5,25), 40, 90) });
+    let n,g=0;do{n=regionalName(pick(regs));g++}while(used.has(n)&&g<20);used.add(n);
+    const pos=pick(['POR','DFC','LI','LD','MC','MP','EI','ED','DC']);
+    const ovr=clamp(35+randInt(0,25),30,70);
+    pr.push({name:n,pos,age:randInt(15,18),ovr,potential:clamp(ovr+randInt(5,25),40,90)});
   }
-  game.youthProspects = prospects;
+  game.youthProspects=pr;
 }
 function getSquadStrength(){
-  if(!game.squad || game.squad.length===0) return 50;
-  let total = 0, count = 0;
-  game.squad.forEach(p=>{
-    if(p.injured>0 || p.suspended>0) return;
-    const moodFactor = 0.85 + (p.mood/100)*0.3;
-    total += p.ovr * moodFactor; count++;
-  });
-  return count > 0 ? total / count : 40;
+  if(!game.squad||!game.squad.length)return 50;
+  let t=0,c=0;game.squad.forEach(p=>{if(p.injured>0||p.suspended>0)return;t+=p.ovr*(0.85+(p.mood/100)*0.3);c++});
+  return c?t/c:40;
 }
