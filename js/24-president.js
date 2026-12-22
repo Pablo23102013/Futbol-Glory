@@ -4,14 +4,12 @@ function renderPresidentFullPanel(){
   const club = game.presidentClub;
   if(!club) return '<p class="muted">No eres presidente de ningún club.</p>';
 
-  // Datos estimados del club presidido (si no es el que entrenas)
   const budget = (game.presidencyBudget && game.presidencyBudget[club]) || Math.round(getTeamValue(club) * 0.10);
   const stadium = (game.presidencyStadium && game.presidencyStadium[club]) || { level:1, capacity:15000, grass:1, store:0, museum:0 };
   const sponsors = (game.presidencySponsors && game.presidencySponsors[club]) || [
     { name: pick(SPONSOR_BRANDS), income: randInt(50000, 150000), years: 3, signed: true }
   ];
   const staff = (game.presidencyStaff && game.presidencyStaff[club]) || [];
-  const offers = (game.presidencyOffers && game.presidencyOffers[club]) || [];
   const isAlsoCoach = game.club && game.club.name === club;
 
   return `
@@ -27,17 +25,17 @@ function renderPresidentFullPanel(){
       </div>
 
       <div class="tabs" style="margin-bottom:12px">
-        <div class="tab active" onclick="switchPresidentSubtab('stadium')">🏟️ Estadio</div>
-        <div class="tab" onclick="switchPresidentSubtab('budget')">💼 Presupuesto</div>
-        <div class="tab" onclick="switchPresidentSubtab('sponsors')">🤝 Patrocinadores</div>
-        <div class="tab" onclick="switchPresidentSubtab('staff')">👔 Empleados</div>
-        <div class="tab" onclick="switchPresidentSubtab('coach')">🧑‍🏫 Entrenador</div>
+        <div class="tab ${presidentSubtab==='stadium'?'active':''}" onclick="switchPresidentSubtab('stadium')">🏟️ Estadio</div>
+        <div class="tab ${presidentSubtab==='budget'?'active':''}" onclick="switchPresidentSubtab('budget')">💼 Presupuesto</div>
+        <div class="tab ${presidentSubtab==='sponsors'?'active':''}" onclick="switchPresidentSubtab('sponsors')">🤝 Patrocinadores</div>
+        <div class="tab ${presidentSubtab==='staff'?'active':''}" onclick="switchPresidentSubtab('staff')">👔 Empleados</div>
+        <div class="tab ${presidentSubtab==='coach'?'active':''}" onclick="switchPresidentSubtab('coach')">🧑‍🏫 Entrenador</div>
       </div>
       <div id="presSubtabContent">
-        ${renderPresidentSubtab('stadium', club, budget, stadium, sponsors, staff)}
+        ${renderPresidentSubtab(presidentSubtab, club, budget, stadium, sponsors, staff)}
       </div>
 
-      ${!isAlsoCoach ? `<button class="btn purple full" style="margin-top:12px" onclick="leaveCoachToPreside()">DEJAR DE ENTRENAR Y GESTIONAR SOLO</button>` : ''}
+      ${!isAlsoCoach ? `<button type="button" class="btn purple full" style="margin-top:12px" onclick="leaveCoachToPreside()">DEJAR DE ENTRENAR Y GESTIONAR SOLO</button>` : ''}
     </div>
   `;
 }
@@ -61,10 +59,10 @@ function renderPresidentSubtab(t, club, budget, stadium, sponsors, staff){
       <h3>🏟️ Estadio</h3>
       <p class="muted">Nivel ${stadium.level} · Capacidad ${stadium.capacity} · Césped ${stadium.grass} · Tienda ${stadium.store} · Museo ${stadium.museum}</p>
       <div class="pres-actions">
-        <button class="btn tiny" ${budget<80000?'disabled':''} onclick="presUpgradeStadium('capacity')">Ampliar capacidad (80K€)</button>
-        <button class="btn tiny" ${budget<30000?'disabled':''} onclick="presUpgradeStadium('grass')">Mejorar césped (30K€)</button>
-        <button class="btn tiny" ${budget<60000?'disabled':''} onclick="presUpgradeStadium('store')">Construir tienda (60K€)</button>
-        <button class="btn tiny" ${budget<120000?'disabled':''} onclick="presUpgradeStadium('museum')">Construir museo (120K€)</button>
+        <button type="button" class="btn tiny" ${budget<80000?'disabled':''} onclick="presUpgradeStadium('capacity')">Ampliar capacidad (80K€)</button>
+        <button type="button" class="btn tiny" ${budget<30000?'disabled':''} onclick="presUpgradeStadium('grass')">Mejorar césped (30K€)</button>
+        <button type="button" class="btn tiny" ${budget<60000?'disabled':''} onclick="presUpgradeStadium('store')">Construir tienda (60K€)</button>
+        <button type="button" class="btn tiny" ${budget<120000?'disabled':''} onclick="presUpgradeStadium('museum')">Construir museo (120K€)</button>
       </div>
     </div></div>`;
   }
@@ -73,8 +71,8 @@ function renderPresidentSubtab(t, club, budget, stadium, sponsors, staff){
       <h3>💼 Presupuesto</h3>
       <p class="muted">Actual: <strong style="color:var(--blue)">${fmtMoney(budget)}</strong></p>
       <div class="pres-actions">
-        <button class="btn tiny" onclick="presInjectBudget(100000)">Inyectar 100K€</button>
-        <button class="btn tiny" onclick="presInjectBudget(1000000)">Inyectar 1M€</button>
+        <button type="button" class="btn tiny" onclick="presInjectBudget(100000)">Inyectar 100K€</button>
+        <button type="button" class="btn tiny" onclick="presInjectBudget(1000000)">Inyectar 1M€</button>
       </div>
     </div></div>`;
   }
@@ -83,7 +81,7 @@ function renderPresidentSubtab(t, club, budget, stadium, sponsors, staff){
       <h3>🤝 Patrocinadores</h3>
       ${sponsors.length ? sponsors.map(s=>`<div class="property-item"><span class="pname">${s.name}</span><span class="pval">${fmtMoney(s.income)}/año (${s.years}a)</span></div>`).join('') : '<p class="muted">Sin patrocinadores.</p>'}
       <div class="pres-actions">
-        <button class="btn tiny" onclick="presSignSponsor()">Firmar nuevo patrocinador</button>
+        <button type="button" class="btn tiny" onclick="presSignSponsor()">Firmar nuevo patrocinador</button>
       </div>
     </div></div>`;
   }
@@ -92,28 +90,29 @@ function renderPresidentSubtab(t, club, budget, stadium, sponsors, staff){
       <h3>👔 Empleados</h3>
       <p class="muted">${staff.length ? staff.map(s=>s.name).join(', ') : 'Ninguno'}</p>
       <div class="pres-actions">
-        ${STAFF_OPTIONS.map(s=>`<button class="btn tiny" ${budget<s.cost?'disabled':''} onclick="presHireStaff('${s.id}')">${s.name} (${fmtMoney(s.cost)})</button>`).join('')}
+        ${STAFF_OPTIONS.map(s=>`<button type="button" class="btn tiny" ${budget<s.cost?'disabled':''} onclick="presHireStaff('${s.id}')">${s.name} (${fmtMoney(s.cost)})</button>`).join('')}
       </div>
     </div></div>`;
   }
   if(t==='coach'){
     const isAlso = game.club && game.club.name === club;
+    const hired = game.presidencyCoach?.[club];
     return `<div class="pres-panel"><div class="pres-section">
       <h3>🧑‍🏫 Entrenador</h3>
-      <p class="muted">${isAlso ? 'Tú mismo eres el entrenador del club.' : 'Como presidente, decides quién entrena.'}</p>
-      ${!isAlso ? `<div class="pres-actions"><button class="btn tiny" onclick="presHireCoach()">Contratar entrenador</button></div>` : ''}
+      <p class="muted">${isAlso ? 'Tú mismo eres el entrenador del club.' : (hired ? `Entrenador actual: ${hired}` : 'Como presidente, decides quién entrena.')}</p>
+      ${!isAlso ? `<div class="pres-actions"><button type="button" class="btn tiny" onclick="presHireCoach()">Contratar entrenador</button></div>` : ''}
     </div></div>`;
   }
   return '';
 }
 
-/* ===== Acciones de presidente ===== */
 function ensurePresidencyData(club){
   if(!game.presidencyBudget) game.presidencyBudget = {};
   if(!game.presidencyStadium) game.presidencyStadium = {};
   if(!game.presidencySponsors) game.presidencySponsors = {};
   if(!game.presidencyStaff) game.presidencyStaff = {};
   if(!game.presidencyOffers) game.presidencyOffers = {};
+  if(!game.presidencyCoach) game.presidencyCoach = {};
   if(!game.presidencyBudget[club]) game.presidencyBudget[club] = Math.round(getTeamValue(club) * 0.10);
   if(!game.presidencyStadium[club]) game.presidencyStadium[club] = { level:1, capacity:15000, grass:1, store:0, museum:0 };
   if(!game.presidencySponsors[club]) game.presidencySponsors[club] = [{ name: pick(SPONSOR_BRANDS), income: randInt(50000, 150000), years: 3, signed: true }];
@@ -160,20 +159,21 @@ function presHireStaff(id){
 function presHireCoach(){
   const club = game.presidentClub; ensurePresidencyData(club);
   const name = randomName();
+  game.presidencyCoach[club] = name;
   notify(`🧑‍🏫 Nuevo entrenador: ${name}`,'success');
   addLog(`🧑‍🏫 Presidente de ${club} contrató a ${name}`);
+  switchPresidentSubtab('coach');
 }
 function leaveCoachToPreside(){
   if(!game.isPresident || !game.presidentClub) return;
   if(!confirm('¿Dejar de entrenar y gestionar solo tu club presidido?')) return;
-  game.club = { name: game.presidentClub, color: CLUB_COLORS[game.presidentClub] || '#00ff88', role: 'Presidente' };
+  game.club = { name: game.presidentClub, color: CLUB_COLORS?.[game.presidentClub] || '#00ff88', role: 'Presidente' };
   game.isYouth = false;
   game.league = { id: 1, name: 'Liga', group: 'Liga', isAmistar: false };
-  // Buscar liga real del club
-  for(const l of LEAGUES){
-    const all = l.teams_by_group ? Object.values(l.teams_by_group).flat() : l.clubs;
+  for(const l of (LEAGUES||[])){
+    const all = l.teams_by_group ? Object.values(l.teams_by_group).flat() : (l.clubs||[]);
     if(all.includes(game.presidentClub)){
-      game.league = { id:l.id, name:l.name, group: (l.groups[0]||'Liga'), isAmistar:false };
+      game.league = { id:l.id, name:l.name, group: (l.groups?.[0]||'Liga'), isAmistar:false };
       break;
     }
   }
@@ -181,5 +181,5 @@ function leaveCoachToPreside(){
   game.contractRemaining = 1;
   notify('👑 Ahora gestionas tu club como presidente','trophy');
   addLog('👑 Dejaste de entrenar para presidir');
-  renderCareer();
+  renderCareer({full:true});
 }
